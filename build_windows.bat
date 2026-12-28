@@ -18,6 +18,8 @@ py -3.11-64 -m pip install --upgrade pip
 if errorlevel 1 goto erro
 py -3.11-64 -m pip install -r pc\requirements.txt pyinstaller
 if errorlevel 1 goto erro
+py -3.11-64 pc\preparar_icone.py
+if errorlevel 1 goto erro
 py -3.11-64 -m unittest discover -s tests -v
 if errorlevel 1 goto erro
 py -3.11-64 pc\baixar.py
