@@ -47,6 +47,16 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Prepare and validate Windows icon
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          if ($LASTEXITCODE -ne 0) { throw 'Não foi possível instalar Pillow.' }
+          python pc/preparar_icone.py
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar o ícone Windows 256x256.' }
+          python -c "from PIL import Image; p='pc/deck.ico'; im=Image.open(p); sizes=im.ico.sizes(); print('ICO sizes:', sorted(sizes)); assert (256,256) in sizes, 'Ícone precisa conter 256x256'"
+          if ($LASTEXITCODE -ne 0) { throw 'Validação do ícone falhou.' }
+
       - name: Build installer
         shell: cmd
         working-directory: .
