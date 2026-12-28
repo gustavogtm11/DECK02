@@ -74,6 +74,7 @@ jobs:
         if: success()
         uses: softprops/action-gh-release@v2
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: v21.3.1
           name: Deck PC v21.3.1
           target_commitish: main
