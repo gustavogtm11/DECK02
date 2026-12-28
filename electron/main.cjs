@@ -1,7 +1,7 @@
 const {app,BrowserWindow,Tray,Menu,nativeImage,ipcMain,shell,dialog}=require('electron');
 const path=require('path'),fs=require('fs'),http=require('http');
 const {spawn,spawnSync}=require('child_process');
-const PORT=8765, BUILD='deck-pc-21.3-electron';
+const PORT=8765, BUILD='deck-pc-21.3.1-electron';
 const dataDir=path.join(app.getPath('appData'),'DeckPC');
 try{fs.mkdirSync(dataDir,{recursive:true});app.setPath('userData',dataDir)}catch{}
 const isDev=!app.isPackaged;
@@ -105,11 +105,13 @@ async function startBackend(){
  const args=isDev?['-3.11-64',exe]:[],cmd=isDev?'py':exe;
  fs.mkdirSync(dataDir,{recursive:true});
  log('Iniciando backend: '+cmd+' '+args.join(' '));
- backend=spawn(cmd,args,{windowsHide:true,stdio:'ignore',cwd:path.dirname(exe),env:{...process.env,DECK_ELECTRON:'1',DECK_DATA_DIR:dataDir,DECK_APP_EXE:process.execPath,DECK_APP_ARGS:isDev?'"'+path.join(__dirname,'..')+'"':'',DECK_APP_DIR:isDev?path.join(__dirname,'..'):path.dirname(process.execPath),DECK_APP_ICON:iconPath()}});backendPid=backend.pid;
- backend.on('error',e=>log('Backend start error: '+e.stack));
- backend.on('exit',(code,signal)=>{
-  log('Backend exit: '+code+' signal='+signal);backend=null;backendPid=null;
-  scheduleBackendRestart('processo backend encerrou');
+ const child=spawn(cmd,args,{windowsHide:true,stdio:'ignore',cwd:path.dirname(exe),env:{...process.env,DECK_ELECTRON:'1',DECK_DATA_DIR:dataDir,DECK_APP_EXE:process.execPath,DECK_APP_ARGS:isDev?'"'+path.join(__dirname,'..')+'"':'',DECK_APP_DIR:isDev?path.join(__dirname,'..'):path.dirname(process.execPath),DECK_APP_ICON:iconPath()}});
+ backend=child;backendPid=child.pid;
+ child.on('error',e=>log('Backend start error: '+e.stack));
+ child.on('exit',(code,signal)=>{
+  log('Backend exit: '+code+' signal='+signal);
+  // Ignora a saída de processos encerrados intencionalmente ou substituídos.
+  if(backend===child){backend=null;backendPid=null;scheduleBackendRestart('processo backend encerrou');}
  });
  for(let i=0;i<100;i++){
   if(await alive()){restartAttempts=0;log('Backend pronto na porta '+PORT);starting=false;startHealthWatch();return}
