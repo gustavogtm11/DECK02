@@ -1,0 +1,7 @@
+psutil
+keyboard
+segno
+obsws-python
+pystray
+pillow
+pywin32

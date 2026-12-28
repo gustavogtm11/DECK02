@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.deck.pc'
+    compileSdk 34
+    defaultConfig { applicationId 'com.deck.pc'; minSdk 24; targetSdk 34; versionCode 4; versionName '2.1' }
+}
+dependencies { implementation 'com.google.zxing:core:3.5.3'
+}

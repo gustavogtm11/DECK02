@@ -1,0 +1,34 @@
+appId: br.deckpc.desktop
+productName: Deck PC
+executableName: DeckPC
+artifactName: DeckPC-Setup-v${version}.${ext}
+directories:
+  output: Output
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+extraResources:
+  - from: backend-dist/DeckBackend
+    to: backend
+    filter:
+      - "**/*"
+  - from: pc/deck.ico
+    to: deck.ico
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: pc/deck.ico
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Deck PC
+  installerLanguages:
+    - pt_BR
+  include: installer/installer.nsh

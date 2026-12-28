@@ -1,0 +1,68 @@
+name: Build Deck PC v21.3.1 Electron Installer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "build_windows.bat"
+      - "package.json"
+      - "package-lock.json"
+      - "electron/**"
+      - "pc/**"
+      - "src/**"
+      - "public/**"
+      - "electron-builder.yml"
+      - "installer/**"
+      - "tests/**"
+      - ".github/workflows/windows-installer.yml"
+      - "DeckBackend.spec"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify source
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'build_windows.bat')) { throw 'build_windows.bat não encontrado na raiz do projeto.' }
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: x64
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build installer
+        shell: cmd
+        working-directory: .
+        run: build_windows.bat
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeckPC-Setup-v21.3.1
+          path: Output/DeckPC-Setup-v21.3.1.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v21.3.1
+          name: Deck PC v21.3.1
+          target_commitish: main
+          generate_release_notes: true
+          overwrite_files: true
+          files: Output/DeckPC-Setup-v21.3.1.exe

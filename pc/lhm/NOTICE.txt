@@ -1,0 +1,4 @@
+LibreHardwareMonitor
+Copyright and license: LibreHardwareMonitor contributors, Mozilla Public License 2.0 (MPL-2.0).
+Official project and license: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+The bundled executable is an unmodified upstream release. The Deck PC integration starts its local HTTP sensor endpoint on 127.0.0.1:8085.

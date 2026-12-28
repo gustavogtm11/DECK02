@@ -1,0 +1,24 @@
+{
+  "name": "deck-pc",
+  "version": "21.3.1",
+  "description": "Deck PC Desktop",
+  "main": "electron/main.cjs",
+  "author": "Deck PC",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "dist:electron": "npm run build && electron-builder --win nsis --x64",
+    "dist": "build_windows.bat"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.6"
+  },
+  "devDependencies": {
+    "electron": "34.5.8",
+    "electron-builder": "25.1.8"
+  }
+}

@@ -1,0 +1,218 @@
+<!doctype html><meta charset="utf-8"><title>Configurar deck</title><link rel="stylesheet" href="/tiles.css">
+<style>
+body{max-width:960px;margin:auto;padding:20px;background:#20231a;color:#f1ead2;font-family:Bahnschrift,sans-serif}
+input,select,button{font:inherit;padding:6px;border:1px solid #6b7350;background:#343923;color:inherit}
+input[type=number]{width:64px}.on,#save{background:#f2a900;color:#17180f}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}
+.list{max-height:260px;overflow:auto}#opts>input{width:100%}.pick{width:48px;height:48px}.pick i{display:block;width:100%;height:100%;background:#fff;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}#grid{border:2px solid #6b7350;margin:auto}#grid .t{cursor:grab}#grid .sel{outline:3px solid #fff;outline-offset:-3px}
+.h{position:absolute;right:0;bottom:0;width:20px;height:20px;background:linear-gradient(135deg,transparent 50%,#fff 50%);cursor:nwse-resize;touch-action:none}
+</style>
+<h1>Configurar deck</h1>
+<details><summary>Conexão e inicialização</summary><img id="qr" alt="QR code de conexão"><p id="url"></p>
+<label id="legacy-auto"><input type="checkbox" id="auto"> Iniciar junto com o Windows</label></details>
+<p id="device"></p><p id="status"></p>
+<div class="row"><label>Tema <select id="theme"></select></label> <label><input type="checkbox" id="notext"> Só ícones nos botões</label></div>
+<details><summary>Conectar o Discord (volume de cada pessoa)</summary><div class="row"><input id="did" placeholder="Client ID"><input id="dsec" type="password" placeholder="Client Secret"><button id="dgo">Conectar</button><span id="dmsg"></span></div>
+<p>Para desconectar e silenciar pessoas: no portal do Discord, abra <b>Bot</b>, gere o token, cole abaixo e convide o bot para o servidor.</p>
+<div class="row"><input id="dbot" type="password" placeholder="Token do bot"><button id="dbgo">Salvar token</button><button id="dinv" type="button" disabled style="color:#f2a900">Convidar o bot</button></div></details>
+<details><summary>Cidade do clima</summary><div class="row"><input id="city" placeholder="Nome da cidade"><button id="find">Buscar</button></div><div class="row" id="cities"></div></details>
+<div class="row" id="tabs"></div><div class="row" id="page"></div>
+<div id="grid" class="grid"></div>
+<div class="row" id="item"></div><div id="picker"></div>
+<h3>Adicionar</h3><div class="row" id="cats"></div><div class="row" id="opts"></div>
+<div class="row"><button id="save">Salvar</button><button id="optimize">Otimizar PC</button><span id="optmsg">Remove só temporários antigos, sem tocar em caches de jogos.</span><button id="short">Criar atalho na área de trabalho</button><button id="restore">Restaurar telas prontas</button><button id="quit">Encerrar programa</button><span id="msg"></span></div>
+<script src="/tiles.js"></script><script src="/call.js"></script><script src="/panels.js"></script>
+<script>
+let live={},picking=null,iset='mdi',iq='',c,programs=[],inputs=[],sensors=[],kind='Botão',games=[],scenes=[],metrics={},p=0,s=null,cat=null,drag=null,from=null,tab=null,size='640x360',saveTimer=null,saveBusy=false,saveAgain=false,discordActionError='';
+const $=x=>document.querySelector(x);
+const NAMES={clock:'Relógio',weather:'Clima',fps:'FPS',cpu_temp:'Temp. CPU',gpu_temp:'Temp. GPU',cpu_uso:'CPU',gpu_uso:'GPU',ram:'RAM',disco:'Disco',rede_down:'Download',rede_up:'Upload'};
+const P={
+Windows:['tecla','Área de trabalho=windows+d;Explorador=windows+e;Gerenciador de tarefas=ctrl+shift+esc;Capturar tela=windows+shift+s;Histórico de cópia=windows+v;Alternar janelas=alt+tab;Visão de tarefas=windows+tab;Fechar janela=alt+f4;Copiar=ctrl+c;Colar=ctrl+v;Desfazer=ctrl+z','abrir','Configurações=ms-settings:;Calculadora=calc.exe;Bloco de notas=notepad.exe','bloquear','Bloquear PC='],
+'Mídia':['tecla','Play/Pause=play/pause media;Próxima=next track;Anterior=previous track;Volume +=volume up;Volume -=volume down;Mudo=volume mute'],
+Jogos:['tecla','Game Bar=windows+g;Gravar (Windows)=windows+alt+r;Últimos 30s=windows+alt+g;Overlay Steam=shift+tab;Print Steam=f12;Overlay NVIDIA=alt+z;Gravar NVIDIA=alt+f9;Salvar replay NVIDIA=alt+f10;Tela cheia=alt+enter'],
+OBS:['obs','Gravar=ToggleRecord;Pausar gravação=ToggleRecordPause;Ao vivo=ToggleStream;Câmera virtual=ToggleVirtualCam;Salvar replay=SaveReplayBuffer;Microfone=ToggleInputMute:Mic/Aux;Áudio do PC=ToggleInputMute:Desktop Audio']};
+const btn=(label,action,value,img)=>({type:'button',label,action,value,img});
+P.Streamer=['abrir','Painel da Twitch=https://dashboard.twitch.tv;YouTube Studio=https://studio.youtube.com;Kick=https://kick.com/dashboard'];
+P.OBS[1]='Gravar=ToggleRecord;Pausar gravação=ToggleRecordPause;Iniciar gravação=StartRecord;Parar gravação=StopRecord;Ao vivo=ToggleStream;Iniciar live=StartStream;Encerrar live=StopStream;Câmera virtual=ToggleVirtualCam;Ligar buffer de replay=ToggleReplayBuffer;Salvar replay=SaveReplayBuffer';
+P.Discord=['tecla','Microfone=ctrl+alt+shift+1;Áudio (ensurdecer)=ctrl+alt+shift+2;Sair da call=ctrl+alt+shift+3;Voz ou apertar para falar=ctrl+alt+shift+4;Modo streamer=ctrl+alt+shift+5;Overlay=ctrl+alt+shift+6;Travar overlay=ctrl+alt+shift+7;Ir para a call=ctrl+alt+shift+8;Atender (Discord na frente)=ctrl+enter;Recusar (Discord na frente)=esc;Buscar conversa (Discord na frente)=ctrl+k'];
+P.NVIDIA=['tecla','Abrir NVIDIA=alt+z;Gravar tela=alt+f9;Salvar replay=alt+f10;Ligar replay=alt+shift+f10;Print=alt+f1;Modo foto=alt+f2;Filtros=alt+f3;Estatísticas=alt+r'];
+const PRESETS=['Windows','Mídia','Jogos','OBS','Meus jogos'];
+const CATS={'Mutar (liga/desliga)':'Mutar','Abrir jogo':'Meus jogos','Abrir programa':'Programas','OBS':'OBS','NVIDIA':'NVIDIA','Discord':'Discord','Windows':'Windows','Mídia e volume':'Mídia','Atalhos de jogo':'Jogos','Sites de streamer':'Streamer','Personalizado':'Personalizado','Otimizar PC':'Otimização'};
+function options(n){
+  if(n=='Otimização')return[btn('Otimizar PC','optimize','')];
+  if(n=='Monitor')return[...Object.entries(NAMES).map(([metric,label])=>({type:'metric',metric,label})),...sensors.map(([metric,label])=>({type:'metric',metric,label}))];
+  if(n=='Meus jogos')return games.map(g=>btn(g.label,'abrir',g.value,g.img));
+  if(n=='Mutar')return[...(live.mixer?.items||[]).map(a=>btn('Mudo: '+a.name,'mute',a.id)),btn('Microfone (Discord)','tecla','ctrl+alt+shift+1'),btn('Ensurdecer (Discord)','tecla','ctrl+alt+shift+2')];
+  if(n=='Programas')return programs.map(a=>btn(a.label,'app',a.value));
+  if(n=='Personalizado')return[btn('Atalho de teclas','tecla',''),btn('Abrir site, arquivo ou pasta','abrir',''),btn('Digitar texto','texto','')];
+  const out=[],d=P[n];
+  for(let i=0;i<d.length;i+=2)d[i+1].split(';').forEach(x=>{const k=x.indexOf('=');out.push(btn(x.slice(0,k),d[i],x.slice(k+1)))});
+  if(n=='OBS'){scenes.forEach(x=>out.push(btn('Cena: '+x,'obs','SetCurrentProgramScene:'+x)));inputs.forEach(x=>out.push(btn('Mudo: '+x,'obs','ToggleInputMute:'+x)))}
+  return out}
+function adder(pg){
+  const a=$('#cats'),o=$('#opts');
+  ['Botão','Monitoramento','Widget'].forEach(n=>el('button',a,{textContent:n,className:n==kind?'on':'',onclick:()=>{kind=n;draw()}}));
+  if(kind=='Botão'){el('span',a,{textContent:'O que o botão faz:'});
+    const sel=el('select',a,{onchange:()=>{cat=sel.value;draw()}});
+    el('option',sel,{value:'',textContent:'Escolha...'});Object.keys(CATS).forEach(n=>el('option',sel,{textContent:n}));sel.value=cat||''}
+  if(kind=='Widget'){
+    el('button',o,{textContent:'Call Discord (acompanha a chamada ativa)',onclick:()=>{pg.items.push({type:'discord_call',label:'Call Discord',w:2,h:2});s=pg.items.length-1;draw()}});
+    return;
+  }
+  const n=kind=='Botão'?CATS[cat]:'Monitor';if(!n)return;
+  const find=el('input',o,{placeholder:'Pesquisar'}),list=el('div',o,{className:'row list'});
+  options(n).forEach(x=>el('button',list,{textContent:x.label,onclick:()=>{pg.items.push({...x,label:x.label.split(' / ').pop()});s=pg.items.length-1;draw()}}));
+  if(!list.children.length)el('span',list,{textContent:'Nada encontrado. Confira se o programa necessário está aberto e recarregue a página.'});
+  find.oninput=()=>[...list.children].forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(find.value.toLowerCase()))}
+function el(tag,parent,props){return parent.appendChild(Object.assign(document.createElement(tag),props))}
+function input(parent,label,obj,key,type,max){
+  const l=el('label',parent,{textContent:label+' '}),i=el('input',l,{type,value:obj[key]??(type=='number'?(key=='cols'||key=='rows'?3:1):'')});
+  i.onchange=()=>{obj[key]=type=='number'?Math.min(max,Math.max(1,+i.value||1)):i.value;draw()}}
+function swap(list,a,b){[list[a],list[b]]=[list[b],list[a]]}
+function draw(){
+  p=Math.min(p,c.pages.length-1);const pg=c.pages[p];
+  ['#tabs','#page','#grid','#item','#cats','#opts'].forEach(x=>$(x).innerHTML='');
+  c.pages.forEach((x,i)=>el('button',$('#tabs'),{textContent:(x.home?'★ ':'')+x.name,className:i==p?'on':'',onclick:()=>{p=i;s=null;draw()},draggable:true,
+    ondragstart:()=>tab=i,ondragend:()=>tab=null,ondragover:e=>e.preventDefault(),
+    ondrop:e=>{e.preventDefault();if(tab===null)return;const open=c.pages[p];c.pages.splice(i,0,...c.pages.splice(tab,1));p=c.pages.indexOf(open);tab=null;s=null;draw()}}));
+  el('button',$('#tabs'),{textContent:'+ Nova tela',onclick:()=>{c.pages.push({name:'Nova tela',cols:3,rows:3,items:[]});p=c.pages.length-1;s=null;draw()}});
+  if(!pg)return;
+  const bar=$('#page');
+  input(bar,'Nome',pg,'name','text');input(bar,'Colunas',pg,'cols','number',12);input(bar,'Linhas',pg,'rows','number',12);
+  el('button',bar,{textContent:pg.home?'Tela inicial ★':'Definir como inicial',onclick:()=>{c.pages.forEach(x=>x.home=x===pg);draw()}});
+  el('button',bar,{textContent:'Mover para a esquerda',onclick:()=>{if(p){swap(c.pages,p,p-1);p--;draw()}}});
+  el('button',bar,{textContent:'Excluir tela',onclick:()=>{if(confirm('Excluir '+pg.name+'?')){c.pages.splice(p,1);s=null;draw()}}});
+  const sel=el('select',bar,{onchange:()=>{size=sel.value;draw()}});
+  [['640x360','Celular deitado'],['360x700','Celular em pé'],['800x500','Tablet']].forEach(([v,t])=>el('option',sel,{value:v,textContent:t}));sel.value=size;
+  const g=$('#grid'),[w,h]=size.split('x');g.style.width=w+'px';g.style.height=h+'px';layout(g,pg);applyTheme(g,c.theme,c.notext);$('#notext').checked=!!c.notext;$('#theme').value=c.theme||'Militar';
+  pg.items.forEach((it,i)=>{
+    const e=g.appendChild(tile(it,pg));value(e,it,metrics,live.weather,live.discord);e.draggable=true;if(i==s)e.classList.add('sel');
+    e.onclick=()=>{s=i;draw()};
+    e.ondragstart=()=>from=i;e.ondragover=x=>x.preventDefault();
+    e.ondrop=x=>{x.preventDefault();if(from===null)return;pg.items.splice(i,0,...pg.items.splice(from,1));from=null;s=i;draw()};
+    el('i',e,{className:'h',onpointerdown:x=>{x.preventDefault();x.stopPropagation();s=i;const r=e.getBoundingClientRect();
+      drag={it,pg,left:r.left,top:r.top,cw:(g.clientWidth-8)/(pg.cols||3),ch:(g.clientHeight-8)/getComputedStyle(g).gridTemplateRows.split(' ').length}},onclick:x=>x.stopPropagation()})});
+  g.classList.remove('panel','call');delete g.dataset.key;
+  if(pg.type){panel(g,pg.type,live[pg.type]);return}
+  const it=pg.items[s],f=$('#item');
+  if(it){input(f,'Texto',it,'label','text');
+    if(it.action=='tecla'&&it.type=='button')el('input',f,{placeholder:'Clique e pressione o atalho',readOnly:true,onkeydown:e=>{e.preventDefault();
+      if(['Control','Shift','Alt','Meta'].includes(e.key))return;
+      const map={' ':'space',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'esc'};
+      it.value=[e.ctrlKey&&'ctrl',e.altKey&&'alt',e.shiftKey&&'shift',e.metaKey&&'windows',map[e.key]||e.key.toLowerCase()].filter(Boolean).join('+');draw()}});
+    if(it.type=='button'&&!['bloquear','app','mute'].includes(it.action))input(f,it.action=='tecla'?'Teclas':'Valor',it,'value','text');
+    input(f,'Ocupa colunas',it,'w','number',pg.cols||3);input(f,'Ocupa linhas',it,'h','number',pg.rows||3);
+    const col=el('input',el('label',f,{textContent:'Cor '}),{type:'color',value:it.color||'#f2a900'});
+    col.onchange=()=>{it.color=col.value;if(it.type=='metric')it.auto=false;draw()};
+    el('button',f,{textContent:'Cor do tema',onclick:()=>{delete it.color;delete it.auto;draw()}});
+    if(it.type=='metric'){
+      const v=el('select',el('label',f,{textContent:'Mostrador '}),{onchange:()=>{it.view=v.value;delete it.auto;draw()}});
+      [['velocimetro','Velocímetro'],['numero','Número'],['circulo','Círculo'],['barra','Barra']].forEach(([a,b])=>el('option',v,{value:a,textContent:b}));v.value=it.view||'velocimetro';
+      const l=el('label',f,{textContent:'Azul→vermelho '}),k=el('input',l,{type:'checkbox',checked:it.auto??(v.value!='numero'&&it.metric!='fps')});
+      k.onchange=()=>{it.auto=k.checked;draw()};
+      const m=el('input',el('label',f,{textContent:'Máximo '}),{type:'number',value:it.max||'',placeholder:'auto'});
+      m.onchange=()=>{it.max=+m.value||undefined;draw()};
+    }
+    if(it.type=='button'){
+      el('button',f,{textContent:'Escolher ícone',onclick:()=>{picking=picking===it?null:it;draw()}});
+      el('button',f,{textContent:'Ícone automático',onclick:()=>{delete it.icon;draw()}});
+      el('button',f,{textContent:'Sem ícone',onclick:()=>{it.icon='';draw()}});
+      const ic=el('input',el('label',f,{textContent:'Cor do ícone '}),{type:'color',value:it.icolor||'#ffffff'});ic.onchange=()=>{it.icolor=ic.value;draw()};
+      const h=el('input',el('label',f,{textContent:'Esconder texto '}),{type:'checkbox',checked:!!it.notext});h.onchange=()=>{it.notext=h.checked;draw()};
+    }
+    el('button',f,{textContent:'Remover',onclick:()=>{pg.items.splice(s,1);s=null;draw()}})}
+  else el('span',f,{textContent:'Clique em um bloco para editar, arraste para trocar de lugar ou puxe o canto para redimensionar.'});
+  adder(pg);picker(it);scheduleSave();
+}
+function picker(it){
+  const box=$('#picker');box.innerHTML='';if(!it||picking!==it)return;
+  const bar=el('div',box,{className:'row'}),set=el('select',bar,{onchange:()=>{iset=set.value;find()}});
+  [['mdi','Gerais'],['game-icons','Jogos e militar']].forEach(([v,t])=>el('option',set,{value:v,textContent:t}));set.value=iset;
+  const q=el('input',bar,{placeholder:'Buscar: arma, microfone, pasta...',value:iq,oninput:()=>{iq=q.value;find()}}),list=el('div',box,{className:'row list'});
+  let n=0;
+  async function find(){const k=++n,names=await(await fetch(`/icons?set=${iset}&q=${encodeURIComponent(iq)}`)).json();if(k!=n)return;list.innerHTML='';
+    names.forEach(name=>{const b=el('button',list,{title:name,className:'pick',onclick:()=>{it.icon=iset+'/'+name;picking=null;draw()}});
+      el('i',b,{}).style.setProperty('--ico',`url(/icon/${iset}/${name}.svg)`)})}
+  find();
+}
+addEventListener('pointermove',e=>{if(!drag)return;const{it,pg}=drag;
+  const w=Math.min(pg.cols||3,Math.max(1,Math.round((e.clientX-drag.left)/drag.cw))),h=Math.min(pg.rows||3,Math.max(1,Math.round((e.clientY-drag.top)/drag.ch)));
+  if(w!=(it.w||1)||h!=(it.h||1)){it.w=w;it.h=h;draw()}});
+addEventListener('pointerup',()=>{if(drag){drag=null;draw()}});
+Object.keys(THEMES).forEach(n=>el('option',$('#theme'),{textContent:n}));
+$('#theme').onchange=e=>{c.theme=e.target.value;draw()};
+$('#notext').onchange=e=>{c.notext=e.target.checked;draw()};
+function restore(){
+  const has=n=>c.pages.some(x=>x.name==n||(n=='Call do Discord'&&x.type=='discord')||(n=='Mixer'&&x.type=='mixer'));
+  if(!has('Monitor'))c.pages.unshift({name:'Monitor',cols:3,rows:3,items:['fps','cpu_temp','gpu_temp','cpu_uso','gpu_uso','ram'].map(metric=>({type:'metric',metric,label:NAMES[metric]}))});
+  ['Windows','Mídia','Jogos','OBS','Discord'].forEach(n=>{if(!has(n))c.pages.push({name:n,cols:3,rows:4,items:options(n)})});
+  if(games.length&&!has('Meus jogos'))c.pages.push({name:'Meus jogos',cols:4,rows:2,items:options('Meus jogos')});
+  if(!has('Mixer'))c.pages.push({name:'Mixer',type:'mixer',items:[]});
+  if(!has('Call do Discord'))c.pages.push({name:'Call do Discord',type:'discord',items:[]});
+}
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'X-Deck':'1','Content-Type':'application/json'},body:JSON.stringify(b)});
+async function persistConfig(manual=false){
+  if(saveBusy){saveAgain=true;return false}
+  saveBusy=true;let ok=false;
+  try{
+    const r=await post('/config',c),data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||'O backend recusou a gravação.');
+    ok=true;$('#msg').textContent=manual?'Salvo. O celular atualiza sozinho.':'Alterações salvas automaticamente.';
+  }catch(e){$('#msg').textContent='Falha ao salvar: '+e.message}
+  finally{saveBusy=false;if(saveAgain){saveAgain=false;persistConfig(manual)}}
+  return ok;
+}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>persistConfig(false),650)}
+$('#save').onclick=()=>persistConfig(true);
+
+$('#dinv').onclick=()=>{const url=$('#dinv').dataset.url;if(url)window.open(url,'_blank','noopener,noreferrer')};
+ $('#optimize').onclick=async()=>{
+   const b=$('#optimize');b.disabled=true;b.textContent='Otimizando...';
+   try{
+     const r=await post('/optimize',{});if(!r.ok)throw new Error('O PC recusou a solicitação.');
+     const poll=async()=>{const o=(await(await fetch('/info')).json()).optimization||{};
+       if(o.running){setTimeout(poll,1000);return}
+       toast(o.result?`Otimização realizada com sucesso: ${o.result.files} arquivos temporários removidos.`:(o.message||'Não foi possível otimizar.'));
+       b.disabled=false;b.textContent='Otimizar PC';
+     };setTimeout(poll,800);
+   }catch(e){toast('Falha na otimização: '+e.message);b.disabled=false;b.textContent='Otimizar PC'}
+ };
+$('#dbgo').onclick=async()=>{
+  const b=$('#dbgo');b.disabled=true;$('#dmsg').textContent='Validando token do bot...';
+  try{const r=await post('/discord',{bot:$('#dbot').value}),data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'O Discord recusou o token.');
+    $('#dbot').value='';discordActionError='';$('#dmsg').textContent='Bot validado: '+(data.bot?.username||'token salvo')+'. Use Convidar o bot.';
+  }catch(e){discordActionError='Falha ao salvar o bot: '+e.message;$('#dmsg').textContent=discordActionError}finally{b.disabled=false}
+};
+$('#dgo').onclick=async()=>{
+  const b=$('#dgo');b.disabled=true;$('#dmsg').textContent='Preparando autorização...';
+  try{const r=await post('/discord',{id:$('#did').value,secret:$('#dsec').value}),data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'Não foi possível iniciar o Discord.');
+    discordActionError='';$('#dmsg').textContent='Aguardando autorização no aplicativo Discord...';
+  }catch(e){discordActionError='Falha ao iniciar conexão: '+e.message;$('#dmsg').textContent=discordActionError}finally{b.disabled=false}
+};
+$('#restore').onclick=()=>{restore();draw();$('#msg').textContent='Telas repostas; salvando automaticamente.'};
+$('#find').onclick=async()=>{const box=$('#cities'),btn=$('#find'),query=$('#city').value.trim();if(query.length<2){box.textContent='Digite pelo menos 2 letras.';return}btn.disabled=true;box.textContent='Buscando cidade...';
+  try{const response=await fetch('/cities?q='+encodeURIComponent(query),{signal:AbortSignal.timeout(10000)});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'Serviço de cidades indisponível.');if(!Array.isArray(data))throw new Error('Resposta inválida do serviço de cidades.');box.textContent=data.length?'':'Nenhuma cidade encontrada.';
+    data.forEach(x=>el('button',box,{textContent:x.label,onclick:async()=>{try{await post('/city',x);box.textContent='Cidade escolhida: '+x.label}catch(e){box.textContent='Não foi possível salvar a cidade. Tente novamente.'}}}))}
+  catch(e){box.textContent=e.name==='TimeoutError'?'A busca demorou demais. Verifique a internet e tente novamente.':(e.message||'Não consegui buscar a cidade.')}finally{btn.disabled=false}};
+$('#short').onclick=async()=>{const b=$('#short');b.disabled=true;try{const r=await post('/shortcut',{}),data=await r.json().catch(()=>({}));if(!r.ok||data.error)throw new Error(data.error||'falha ao criar o atalho');alert('Atalho Deck PC criado.')}catch(e){alert('Não foi possível criar o atalho: '+e.message)}finally{b.disabled=false}};
+$('#quit').onclick=async()=>{if(confirm('Encerrar o Deck PC? O celular vai desconectar.')){await post('/quit',{});document.body.textContent='Programa encerrado. Abra pelo atalho Deck PC.'}};
+$('#auto').onchange=async e=>{const on=e.target.checked;try{const response=await post('/autostart',{on}),data=await response.json().catch(()=>({}));if(!response.ok||data.autostart!==on)throw new Error(data.error||'o aplicativo não confirmou a alteração')}catch(err){e.target.checked=!on;alert('Falha ao alterar a inicialização automática: '+err.message)}};
+async function status(){try{const response=await fetch('/info');if(!response.ok)throw new Error('Backend respondeu '+response.status);const i=await response.json();metrics=i.metrics||{};live=i;document.title='Deck PC v'+i.version;document.querySelector('h1').textContent='Configurar deck (versão '+i.version+')';
+  const d=i.device;$('#device').textContent=!d?'Nenhum celular ou tablet chegou ao PC desde que o programa abriu. Confira se está na mesma rede Wi-Fi e use o QR code.'+(i.others.length?' Outros endereços deste PC: '+i.others.join(', '):''):
+    !d.ok?'O aparelho '+d.ip+' chegou ao PC com um PIN antigo. Leia o QR code de novo.':d.ago<5?'Aparelho conectado: '+d.ip:'Último aparelho: '+d.ip+', há '+d.ago+' s';const discord=i.discord||{};if(!$('#did').value&&discord.client_id)$('#did').value=discord.client_id;$('#dinv').disabled=!discord.invite;$('#dinv').dataset.url=discord.invite||'';$('#dmsg').textContent=discordActionError||discord.error||(discord.connected?'Conectado.':'Aguardando conexão com o Discord.');if(c.pages[p]?.type)panel($('#grid'),c.pages[p].type,i[c.pages[p].type]);sensors=i.sensors;
+  if($('#qr').src!=i.qr)$('#qr').src=i.qr;$('#url').textContent=i.url;$('#auto').checked=i.autostart;
+  $('#status').textContent='FPS: '+i.fps+(metrics.cpu_temp==null?' | Sem temperatura da CPU: confira o LibreHardwareMonitor':'');
+  [...$('#grid').querySelectorAll(':scope>.t')].forEach((e,k)=>e.classList.toggle('off',!!i.states?.[p+':'+k]));
+  if(!c.pages[p]?.type)[...$('#grid').children].forEach((e,k)=>{const item=c.pages[p]?.items?.[k];if(item)value(e,item,metrics,i.weather,i.discord)});
+  }catch(e){$('#status').textContent='Falha ao atualizar painel: '+e.message}
+}
+(async()=>{
+  try{c=await(await fetch('/config')).json();if(!c||!Array.isArray(c.pages))throw new Error('Configuração inválida');draw();await status();setInterval(status,1000);}catch(e){$('#msg').textContent='Não foi possível carregar a configuração: '+e.message;return}
+  if(!c.presets){restore();c.presets=c.discord=c.panels=true;await persistConfig(false);draw()}
+  $('#msg').textContent='Buscando jogos e capas...';
+  try{({games,scenes,programs,inputs}=await(await fetch('/scan')).json());$('#msg').textContent=''}
+  catch{$('#msg').textContent='A busca de jogos e programas falhou.'}
+  if(games.length&&!c.pages.some(x=>x.name=='Meus jogos'))c.pages.push({name:'Meus jogos',cols:4,rows:2,items:options('Meus jogos')});
+  c.pages.forEach(pg=>pg.items.forEach(it=>{const g=games.find(g=>g.value===it.value);if(g)it.img=g.img}));
+  await persistConfig(false);draw()})();
+</script>

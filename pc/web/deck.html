@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Deck PC">
+<link rel="apple-touch-icon" href="/touch.png">
+<link rel="stylesheet" href="/tiles.css">
+<style>
+body{margin:0;position:fixed;inset:0;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:'Roboto Condensed',Bahnschrift,sans-serif;font-weight:700;user-select:none}
+nav{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:3px solid var(--accent);flex:none;align-items:center}
+#optimize{background:var(--accent);color:var(--bg);font-size:12px;padding:8px 10px;flex:none;position:sticky;left:0;z-index:2}
+button{font:inherit;color:inherit;border:0;background:var(--tile);border-radius:var(--radius);padding:8px 16px;white-space:nowrap}nav .on{background:var(--accent);color:var(--bg)}
+main{flex:1;min-height:0;touch-action:pan-y}.t.on{filter:brightness(1.8)}
+</style><nav></nav><main class="grid"></main><script src="/tiles.js"></script><script src="/call.js"></script><script src="/panels.js"></script>
+<script>
+const q=location.search,nav=document.querySelector('nav'),main=document.querySelector('main');
+let data,cur=null,shape='',start=null,optBusy=false,optTimer=null;
+function draw(){
+  if(cur===null)cur=Math.max(0,data.pages.findIndex(p=>p.home));
+  cur=Math.min(cur,data.pages.length-1);const pg=data.pages[cur];if(!pg)return;
+  const s=JSON.stringify([data.pages,cur,data.theme,data.notext]);
+  if(s!==shape){shape=s;nav.innerHTML='';main.innerHTML='';applyTheme(document.body,data.theme,data.notext);
+    const opt=nav.appendChild(document.createElement('button'));opt.id='optimize';opt.textContent='Otimizar PC';opt.onclick=optimizePC;
+    data.pages.forEach((p,i)=>{const b=nav.appendChild(document.createElement('button'));b.textContent=p.name;b.className=i==cur?'on':'';b.onclick=()=>{cur=i;draw()}});
+    nav.appendChild(document.createElement('small')).textContent='v'+data.version;
+    nav.children[cur+1].scrollIntoView({inline:'center',block:'nearest'});
+    main.classList.remove('panel','call');delete main.dataset.key;layout(main,pg);main.scrollTop=0;
+    pg.items.forEach((it,i)=>{const e=main.appendChild(tile(it,pg));e.dataset.i=i})}
+  if(pg.type)panel(main,pg.type,data[pg.type]);
+  if(!pg.type)[...main.children].forEach((e,i)=>e.classList.toggle('off',!!data.states?.[cur+':'+i]));
+  pg.items.forEach((it,i)=>value(main.children[i],it,data.metrics,data.weather,data.discord));
+}
+main.onpointerdown=e=>start={x:e.clientX,y:e.clientY,t:e.target.closest('.t')};
+main.onpointercancel=()=>start=null;
+main.onpointerup=e=>{
+  if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y,t=start.t;start=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){const n=data.pages.length;cur=(cur+(dx<0?1:n-1))%n;draw();return}
+  if(!t||Math.hypot(dx,dy)>12||data.pages[cur].items[t.dataset.i].type!='button')return;
+  const item=data.pages[cur].items[t.dataset.i];
+  navigator.vibrate?.(30);t.classList.add('on');setTimeout(()=>t.classList.remove('on'),150);
+  if(item.action=='optimize'){optimizePC(t);return}
+  fetch('/press'+q,{method:'POST',body:JSON.stringify({page:cur,item:+t.dataset.i})}).then(r=>{if(!r.ok)alert('O atalho falhou. Veja a janela do programa no PC.')});
+};
+async function optimizePC(target=null){
+  if(optBusy)return;
+  const b=target||document.querySelector('#optimize');
+  if(!b)return;
+  const label=target?.querySelector('span'),original=label?.textContent||'Otimizar PC';
+  optBusy=true;b.disabled=true;if(label)label.textContent='Otimizando...';else b.textContent='Otimizando...';
+  const finish=(text)=>{toast(text);optBusy=false;b.disabled=false;if(label)setTimeout(()=>label.textContent=original,1500);else b.textContent='Otimizar PC'};
+  try{
+    const r=await fetch('/optimize'+q,{method:'POST',headers:{'X-Deck':'1','Content-Type':'application/json'},body:'{}'});
+    if(!r.ok)throw new Error('PC recusou a solicitação');
+    const poll=async()=>{
+      try{
+        const o=(await(await fetch('/data'+q)).json()).optimization||{};
+        if(o.done&&!o.running){
+          finish(o.result?`Otimização realizada com sucesso: ${o.result.files} arquivos temporários removidos.`:(o.message||'Não foi possível otimizar.'));return;
+        }
+        optTimer=setTimeout(poll,900);
+      }catch(e){finish('Conexão perdida com o PC.')}
+    };poll();
+  }catch(e){finish('Falha ao iniciar a otimização.')}
+}
+async function tick(){
+  try{const r=await fetch('/data'+q);if(!r.ok)throw r.status;data=await r.json();draw();}
+  catch(e){console.error(e);shape='';nav.innerHTML='';main.textContent=e===403?'O PIN mudou. Leia o QR code da tela de configuração de novo.':e instanceof TypeError?'Sem conexão com o PC. Confira se o programa está aberto e se o aparelho está na mesma rede Wi-Fi.':'Erro na tela: '+(e.message||e)}
+  setTimeout(tick,500)
+}
+tick();
+</script>

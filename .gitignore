@@ -1,0 +1,11 @@
+node_modules/
+dist/
+Output/
+backend-dist/
+build/
+*.spec
+__pycache__/
+*.py[cod]
+*.log
+
+pc/platform-tools/
