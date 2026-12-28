@@ -9,9 +9,9 @@ Requisitos: Windows 10/11 x64, Python 3.11 x64, Node.js 22.12+ x64 ou 24.x x64 e
 1. Extraia o projeto.
 2. Abra a pasta `deck-pc-v21-electron-src` no VS Code.
 3. No terminal integrado, execute `npm.cmd run dist`.
-4. Aguarde a conclusão. O instalador será criado em `Output\DeckPC-Setup-v21.3.0.exe`.
+4. Aguarde a conclusão. O instalador será criado em `Output\DeckPC-Setup-v21.3.1.exe`.
 
-O comando executa a preparação do backend Python, instala dependências Node de forma reproduzível, compila React e gera o instalador NSIS.
+O comando executa a preparação do backend Python, regenera o ícone Windows em múltiplas resoluções (incluindo 256x256), instala dependências Node de forma reproduzível, compila React e gera o instalador NSIS.
 
 ## Discord OAuth2 RPC
 
