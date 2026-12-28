@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "dist:electron": "npm run build && electron-builder --win nsis --x64",
+    "dist:electron": "npm run build && electron-builder --win nsis --x64 --publish never",
     "dist": "build_windows.bat"
   },
   "dependencies": {
