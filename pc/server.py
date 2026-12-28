@@ -8,7 +8,7 @@ extras.migrate()
 CFG = os.path.join(extras.DATA, "config.json")
 PORT = 8765
 VERSION = "21.3.1"
-BUILD_ID = "deck-pc-21.3-electron"
+BUILD_ID = "deck-pc-21.3.1-electron"
 seen = {}
 
 class Server(ThreadingHTTPServer):
