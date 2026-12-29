@@ -38,7 +38,13 @@ function layout(grid,pg){
 function tile(it,pg){
   const metric=it.type=='metric',discordCall=it.type=='discord_call',info=it.metric=='clock'||it.metric=='weather',view=info?'info':it.view||'velocimetro';
   const e=document.createElement('div');e.className=metric?'t m '+view+(it.metric.startsWith('s:')?' s':''):discordCall?'t discord-call':'t';
-  e.style.gridColumn='span '+Math.min(it.w||1,pg.cols||3);e.style.gridRow='span '+(it.h||1);
+  const spanW=Math.min(it.w||1,pg.cols||3),spanH=Math.min(it.h||1,pg.rows||3);
+  if(Number.isFinite(+it.col)&&Number.isFinite(+it.row)){
+    e.style.gridColumn=(Math.max(1,Math.min(pg.cols-spanW+1,+it.col)))+' / span '+spanW;
+    e.style.gridRow=(Math.max(1,Math.min(pg.rows-spanH+1,+it.row)))+' / span '+spanH;
+  }else{
+    e.style.gridColumn='span '+spanW;e.style.gridRow='span '+spanH;
+  }
   if(it.color)e.style.setProperty('--c',it.color);
   if(discordCall){
     e.appendChild(document.createElement('b')).className='dc-status';
