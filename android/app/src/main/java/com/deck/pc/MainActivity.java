@@ -8,13 +8,6 @@ import android.os.Looper;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.EditText;
-import android.webkit.JavascriptInterface;
-import android.app.ActivityManager;
-import android.os.BatteryManager;
-import android.os.Build;
-import android.os.Environment;
-import android.os.StatFs;
-import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -37,7 +30,6 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xff20231a);
         web.getSettings().setJavaScriptEnabled(true);
-        web.addJavascriptInterface(new AndroidBridge(), "DeckAndroid");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String address) {
@@ -64,34 +56,6 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         if (url().isEmpty()) menu(); else { web.loadUrl(url()); startRetry(); }
-    }
-
-    private final class AndroidBridge {
-        @JavascriptInterface public String getDeviceInfo() {
-            try {
-                JSONObject out = new JSONObject();
-                Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                int level = battery == null ? -1 : battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-                int scale = battery == null ? 100 : battery.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-                int status = battery == null ? -1 : battery.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-                out.put("batteryPct", level < 0 || scale <= 0 ? JSONObject.NULL : Math.round(level * 100f / scale));
-                out.put("charging", status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
-                out.put("manufacturer", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER);
-                out.put("model", Build.MODEL == null ? "Android" : Build.MODEL);
-                out.put("androidVersion", Build.VERSION.RELEASE == null ? "" : Build.VERSION.RELEASE);
-                out.put("sdk", Build.VERSION.SDK_INT);
-                ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
-                ((ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
-                out.put("ramTotalMb", memory.totalMem / (1024L * 1024L));
-                out.put("ramAvailableMb", memory.availMem / (1024L * 1024L));
-                StatFs storage = new StatFs(Environment.getDataDirectory().getPath());
-                long total = storage.getBlockSizeLong() * storage.getBlockCountLong();
-                long free = storage.getBlockSizeLong() * storage.getAvailableBlocksLong();
-                out.put("storageTotalGb", Math.round(total / 1073741824.0 * 10.0) / 10.0);
-                out.put("storageFreeGb", Math.round(free / 1073741824.0 * 10.0) / 10.0);
-                return out.toString();
-            } catch (Exception e) { return "{}"; }
-        }
     }
 
     private String url() { return getPreferences(MODE_PRIVATE).getString("url", ""); }

@@ -36,14 +36,10 @@ function layout(grid,pg){
   grid.style.gridAutoRows='minmax(0,1fr)';
 }
 function tile(it,pg){
-  const metric=it.type=='metric',discordCall=it.type=='discord_call',androidInfo=it.type=='android_info',info=it.metric=='clock'||it.metric=='weather',view=info?'info':it.view||'velocimetro';
-  const e=document.createElement('div');e.className=metric?'t m '+view+(it.metric.startsWith('s:')?' s':''):discordCall?'t discord-call':androidInfo?'t android-info':'t';
+  const metric=it.type=='metric',discordCall=it.type=='discord_call',info=it.metric=='clock'||it.metric=='weather',view=info?'info':it.view||'velocimetro';
+  const e=document.createElement('div');e.className=metric?'t m '+view+(it.metric.startsWith('s:')?' s':''):discordCall?'t discord-call':'t';
   e.style.gridColumn='span '+Math.min(it.w||1,pg.cols||3);e.style.gridRow='span '+(it.h||1);
   if(it.color)e.style.setProperty('--c',it.color);
-  if(androidInfo){
-    e.appendChild(document.createElement('strong')).className='android-title';
-    e.appendChild(document.createElement('div')).className='android-details';
-  }
   if(discordCall){
     e.appendChild(document.createElement('b')).className='dc-status';
     e.appendChild(document.createElement('strong')).className='dc-channel';
@@ -51,12 +47,7 @@ function tile(it,pg){
     e.appendChild(document.createElement('div')).className='dc-people';
   }
   if(metric){
-    const g=e.appendChild(document.createElement('div'));g.className='g';
-    if(it.metric=='clock'){
-      g.classList.add('clock-face');
-      ['clock-hour','clock-minute','clock-second'].forEach(n=>{const hand=g.appendChild(document.createElement('i'));hand.className=n});
-      g.appendChild(document.createElement('b')).className='clock-center';
-    }else g.appendChild(document.createElement('b'));
+    const g=e.appendChild(document.createElement('div'));g.className='g';g.appendChild(document.createElement('b'));
     if(view=='barra')e.appendChild(document.createElement('i')).className='bar';
   }
   let pic=false;
@@ -66,7 +57,7 @@ function tile(it,pg){
     else if(icon){pic=true;const i=e.appendChild(document.createElement('i'));i.className='ico';i.style.setProperty('--ico',`url(/icon/${icon}.svg)`);if(it.icolor)i.style.background=it.icolor}
   }
   e.title=it.label;
-  if(!discordCall&&!androidInfo&&!(pic&&(NOTEXT||it.notext)))e.appendChild(document.createElement('span')).textContent=it.label;
+  if(!discordCall&&!(pic&&(NOTEXT||it.notext)))e.appendChild(document.createElement('span')).textContent=it.label;
   return e;
 }
 function value(e,it,m,w,discord){
@@ -86,30 +77,10 @@ function value(e,it,m,w,discord){
     if(call?.count>6){const more=document.createElement('small');more.textContent='+'+(call.count-6)+' participantes';people.appendChild(more)}
     return;
   }
-  if(it.type=='android_info'){
-    const title=e.querySelector('.android-title'),details=e.querySelector('.android-details');
-    if(!title||!details)return;
-    let d={};try{if(window.DeckAndroid?.getDeviceInfo)d=JSON.parse(window.DeckAndroid.getDeviceInfo()||'{}')}catch{}
-    title.textContent=d.model?(d.manufacturer+' '+d.model).trim():'Informações do Android';
-    details.innerHTML='';
-    const rows=[['Bateria',d.batteryPct==null?'--':d.batteryPct+'%'+(d.charging?' · carregando':'')],['Android',d.androidVersion||'--'],['RAM livre',d.ramAvailableMb==null?'--':(d.ramAvailableMb/1024).toFixed(1)+' GB'],['Armazenamento livre',d.storageFreeGb==null?'--':d.storageFreeGb+' GB livres de '+d.storageTotalGb+' GB']];
-    rows.forEach(([k,v])=>{const row=document.createElement('div');row.className='android-row';const a=document.createElement('span');a.textContent=k;const b=document.createElement('b');b.textContent=v;row.append(a,b);details.appendChild(row)});
-    if(!d.model){const note=document.createElement('small');note.textContent='Abra este painel no aplicativo Android.';details.appendChild(note)}
-    return;
-  }
   if(it.type!='metric')return;
   if(it.metric=='clock'||it.metric=='weather'){
     const b=e.querySelector('b'),label=e.querySelector(':scope>span'),now=new Date();
-    if(it.metric=='clock'){
-      const style=it.clockStyle||'digital',face=e.querySelector('.clock-face');
-      if(face){face.className='g clock-face clock-'+style+' markers-'+(it.clockMarkers||'numbers')+' hands-'+(it.clockHands||'classic');
-        const h=now.getHours()%12+now.getMinutes()/60,mi=now.getMinutes()+now.getSeconds()/60,se=now.getSeconds();
-        face.style.setProperty('--hour-angle',(h*30)+'deg');face.style.setProperty('--minute-angle',(mi*6)+'deg');face.style.setProperty('--second-angle',(se*6)+'deg');
-        face.querySelector('.clock-second').style.display=it.showSeconds===false?'none':'';
-      }
-      b.textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-      if(label)label.textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
-    }
+    if(it.metric=='clock'){b.textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(label)label.textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}
     else{b.textContent=w?.city?w.icon+' '+w.temp+'°C':'--';if(label)label.textContent=w?.city?`${w.city}: ${w.text}. Sensação ${w.feels}°, mín. ${w.min}°, máx. ${w.max}°, chuva ${w.rain}%, umidade ${w.humidity}%`:'Escolha a cidade na tela do PC'}
     return;
   }

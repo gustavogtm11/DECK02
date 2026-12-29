@@ -59,35 +59,3 @@
 .discord-call .dc-people:empty{display:none}
 .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;background:#111d;color:#fff;border:2px solid var(--accent,#f2a900);border-radius:12px;padding:14px 22px;max-width:86vw;text-align:center;font-size:16px;transition:opacity .4s;pointer-events:none}
 .toast.out{opacity:0}
-
-/* Relógios personalizáveis */
-.clock-face{position:relative;width:min(78cqmin,78cqmin);height:min(78cqmin,78cqmin);flex:none;border:clamp(2px,.8cqmin,5px) solid var(--accent);border-radius:50%;background:radial-gradient(circle,var(--mon) 0 62%,var(--tile) 63% 100%);box-shadow:0 0 0 3px #8883,inset 0 0 18px #0006}
-.clock-face b{display:none!important}.clock-face::before{content:'12';position:absolute;top:5%;left:0;right:0;text-align:center;font-size:10cqmin;color:var(--text)}
-.clock-face::after{content:'6';position:absolute;bottom:5%;left:0;right:0;text-align:center;font-size:10cqmin;color:var(--text)}
-.clock-face .clock-hour,.clock-face .clock-minute,.clock-face .clock-second{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:9px;z-index:2}
-.clock-hour{height:25%;width:3.2%;background:var(--text);transform:translateX(-50%) rotate(var(--hour-angle))}
-.clock-minute{height:35%;width:2%;background:var(--accent);transform:translateX(-50%) rotate(var(--minute-angle))}
-.clock-second{height:39%;width:1%;background:#e34b4b;transform:translateX(-50%) rotate(var(--second-angle))}
-.clock-center{display:block!important;position:absolute;left:50%;top:50%;width:5%;height:5%;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);font-size:0!important}
-.clock-face.markers-roman::before{content:'XII';font-size:9cqmin}.clock-face.markers-roman::after{content:'VI';font-size:9cqmin}
-.clock-face.markers-dots{background:radial-gradient(circle,var(--mon) 0 62%,var(--tile) 63% 100%),repeating-conic-gradient(var(--accent) 0 1deg,transparent 1deg 30deg)}
-.clock-face.markers-none::before,.clock-face.markers-none::after{display:none}
-.clock-face.markers-minimal::before{content:'12';font-size:7cqmin}.clock-face.markers-minimal::after{content:''}
-.clock-face.hands-thin .clock-hour{width:1.5%;height:27%}.clock-face.hands-thin .clock-minute{width:1%;height:37%}.clock-face.hands-neon .clock-hour,.clock-face.hands-neon .clock-minute{box-shadow:0 0 8px var(--accent)}
-.clock-digital .clock-hour,.clock-digital .clock-minute,.clock-digital .clock-second{display:none}
-.clock-digital::before,.clock-digital::after{display:none}.clock-digital{border:0;border-radius:var(--radius);width:100%;height:100%;background:transparent;box-shadow:none}
-.clock-digital b{display:block!important;font-size:34cqmin!important;color:var(--c,var(--accent))}
-.android-info{align-items:stretch;justify-content:flex-start;padding:5%;gap:3%;text-align:left}
-.android-title{font-size:clamp(12px,15cqmin,22px);color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.android-details{display:flex;flex-direction:column;justify-content:center;gap:5%;min-height:0;flex:1;width:100%}
-.android-row{display:flex;justify-content:space-between;gap:6px;font-size:clamp(9px,9cqmin,15px);border-bottom:1px solid #8884;padding-bottom:2%}
-.android-row span{opacity:.75}.android-row b{font-size:inherit;color:var(--text);white-space:nowrap}
-
-.clock-elegant{border:clamp(3px,1cqmin,7px) double var(--accent);background:radial-gradient(circle,#fff1 0 2%,transparent 3%),radial-gradient(circle,var(--mon) 0 62%,var(--tile) 63% 100%);box-shadow:0 0 14px var(--accent),inset 0 0 18px #0007}
-.clock-square{border-radius:22%;border-width:3px;background:linear-gradient(135deg,#8882,transparent 45%),var(--mon)}
-.clock-square::before,.clock-square::after{font-weight:900}
-.clock-retro{border-radius:12%;border:2px solid var(--accent);background:linear-gradient(145deg,#000,var(--mon));box-shadow:inset 0 0 18px #000;}
-.clock-retro::before{content:'DECK PC';top:12%;font-size:6cqmin;letter-spacing:.2em;color:var(--accent)}
-.clock-retro::after{content:'DIGITAL';bottom:12%;font-size:6cqmin;color:var(--accent)}
-.clock-retro .clock-hour,.clock-retro .clock-minute,.clock-retro .clock-second{display:none}
-.clock-retro b{display:block!important;font-size:29cqmin!important;color:var(--accent);font-family:monospace;text-shadow:0 0 8px var(--accent)}
