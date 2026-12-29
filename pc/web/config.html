@@ -109,7 +109,7 @@ function draw(){
     if(it.type=='metric'){
       if(it.metric=='clock'){
         const choose=(label,key,items,def)=>{const box=el('label',f,{textContent:label+' '}),sel=el('select',box,{onchange:()=>{it[key]=sel.value;draw()}});items.forEach(([v,t])=>el('option',sel,{value:v,textContent:t}));sel.value=it[key]||def};
-        choose('Design do relógio','clockStyle',[['digital','Digital clássico'],['analog','Analógico clássico'],['analog','Analógico elegante']], 'digital');
+        choose('Design do relógio','clockStyle',[['digital','Digital clássico'],['analog','Analógico clássico'],['elegant','Analógico elegante'],['square','Analógico quadrado'],['retro','Digital retrô']], 'digital');
         choose('Marcadores','clockMarkers',[['numbers','Números'],['roman','Romanos'],['dots','Pontos'],['minimal','Minimalista'],['none','Sem marcadores']],'numbers');
         choose('Ponteiros','clockHands',[['classic','Clássicos'],['thin','Finos'],['neon','Neon']],'classic');
         const sec=el('label',f,{textContent:'Mostrar ponteiro de segundos '}),check=el('input',sec,{type:'checkbox',checked:it.showSeconds!==false});check.onchange=()=>{it.showSeconds=check.checked;draw()};
