@@ -56,6 +56,7 @@ function adder(pg){
     const sel=el('select',a,{onchange:()=>{cat=sel.value;draw()}});
     el('option',sel,{value:'',textContent:'Escolha...'});Object.keys(CATS).forEach(n=>el('option',sel,{textContent:n}));sel.value=cat||''}
   if(kind=='Widget'){
+    el('button',o,{textContent:'Informações do Android (bateria, memória e armazenamento)',onclick:()=>{pg.items.push({type:'android_info',label:'Meu Android',w:2,h:2});s=pg.items.length-1;draw()}});
     el('button',o,{textContent:'Call Discord (acompanha a chamada ativa)',onclick:()=>{pg.items.push({type:'discord_call',label:'Call Discord',w:2,h:2});s=pg.items.length-1;draw()}});
     return;
   }
@@ -106,6 +107,13 @@ function draw(){
     col.onchange=()=>{it.color=col.value;if(it.type=='metric')it.auto=false;draw()};
     el('button',f,{textContent:'Cor do tema',onclick:()=>{delete it.color;delete it.auto;draw()}});
     if(it.type=='metric'){
+      if(it.metric=='clock'){
+        const choose=(label,key,items,def)=>{const box=el('label',f,{textContent:label+' '}),sel=el('select',box,{onchange:()=>{it[key]=sel.value;draw()}});items.forEach(([v,t])=>el('option',sel,{value:v,textContent:t}));sel.value=it[key]||def};
+        choose('Design do relógio','clockStyle',[['digital','Digital clássico'],['analog','Analógico clássico'],['analog','Analógico elegante']], 'digital');
+        choose('Marcadores','clockMarkers',[['numbers','Números'],['roman','Romanos'],['dots','Pontos'],['minimal','Minimalista'],['none','Sem marcadores']],'numbers');
+        choose('Ponteiros','clockHands',[['classic','Clássicos'],['thin','Finos'],['neon','Neon']],'classic');
+        const sec=el('label',f,{textContent:'Mostrar ponteiro de segundos '}),check=el('input',sec,{type:'checkbox',checked:it.showSeconds!==false});check.onchange=()=>{it.showSeconds=check.checked;draw()};
+      }
       const v=el('select',el('label',f,{textContent:'Mostrador '}),{onchange:()=>{it.view=v.value;delete it.auto;draw()}});
       [['velocimetro','Velocímetro'],['numero','Número'],['circulo','Círculo'],['barra','Barra']].forEach(([a,b])=>el('option',v,{value:a,textContent:b}));v.value=it.view||'velocimetro';
       const l=el('label',f,{textContent:'Azul→vermelho '}),k=el('input',l,{type:'checkbox',checked:it.auto??(v.value!='numero'&&it.metric!='fps')});
