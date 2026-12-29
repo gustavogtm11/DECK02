@@ -66,7 +66,7 @@ function tile(it,pg){
     else if(icon){pic=true;const i=e.appendChild(document.createElement('i'));i.className='ico';i.style.setProperty('--ico',`url(/icon/${icon}.svg)`);if(it.icolor)i.style.background=it.icolor}
   }
   e.title=it.label;
-  if(!discordCall&&!(pic&&(NOTEXT||it.notext)))e.appendChild(document.createElement('span')).textContent=it.label;
+  if(!discordCall&&!androidInfo&&!(pic&&(NOTEXT||it.notext)))e.appendChild(document.createElement('span')).textContent=it.label;
   return e;
 }
 function value(e,it,m,w,discord){
