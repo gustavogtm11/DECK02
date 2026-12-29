@@ -7,8 +7,8 @@ BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 extras.migrate()
 CFG = os.path.join(extras.DATA, "config.json")
 PORT = 8765
-VERSION = "21.3.1"
-BUILD_ID = "deck-pc-21.3.1-electron"
+VERSION = "21.4.0"
+BUILD_ID = "deck-pc-21.4.0-electron"
 seen = {}
 
 class Server(ThreadingHTTPServer):
@@ -67,7 +67,7 @@ def load():
     if os.path.exists(CFG):
         with open(CFG, encoding="utf-8") as f: return json.load(f)
     m = lambda k, l: {"type": "metric", "metric": k, "label": l}
-    c = {"token": str(secrets.randbelow(900000) + 100000), "pages": [
+    c = {"token": str(secrets.randbelow(900000) + 100000), "theme": "Graphite", "pages": [
         {"name": "Monitor", "cols": 3, "items": [m("fps","FPS"), m("cpu_temp","Temp. CPU"), m("gpu_temp","Temp. GPU"),
             m("cpu_uso","CPU"), m("gpu_uso","GPU"), m("ram","RAM")]}]}
     save(c); return c
