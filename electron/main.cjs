@@ -135,7 +135,7 @@ function githubJson(url){
 }
 function downloadInstaller(url,destination){
  return new Promise((resolve,reject)=>{
-  const file=fs.createWriteStream(destination);let settled=false;
+  const file=fs.createWriteStream(destination);let settled=false;file.on('error',e=>fail(e));
   const fail=e=>{if(settled)return;settled=true;try{file.close();fs.unlinkSync(destination)}catch{}reject(e)};
   const get=(address,redirects=0)=>https.get(address,{headers:{'User-Agent':'DeckPC-Updater'},timeout:30000},res=>{
    if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location&&redirects<5){res.resume();get(new URL(res.headers.location,address).toString(),redirects+1);return}
