@@ -76,7 +76,18 @@ function adder(pg){
     const sel=el('select',a,{onchange:()=>{cat=sel.value;draw()}});
     el('option',sel,{value:'',textContent:'Escolha...'});Object.keys(CATS).forEach(n=>el('option',sel,{textContent:n}));sel.value=cat||''}
   if(kind=='Widget'){
-    el('button',o,{textContent:'Call Discord (acompanha a chamada ativa)',onclick:()=>{pg.items.push({type:'discord_call',label:'Call Discord',w:2,h:2});s=pg.items.length-1;draw()}});
+    const presets=[
+      ['Desempenho do PC',['fps','cpu_uso','gpu_uso','ram','cpu_temp','gpu_temp']],
+      ['Internet',['rede_down','rede_up']],
+      ['Armazenamento',['disco']],
+      ['Temperaturas',['cpu_temp','gpu_temp']],
+      ['Relógio e clima',['clock','weather']]
+    ];
+    presets.forEach(([label,keys])=>el('button',o,{textContent:label,onclick:()=>{
+      keys.forEach(metric=>pg.items.push({type:'metric',metric,label:NAMES[metric],...(metric=='clock'||metric=='weather'?{w:2,h:1}:{})}));
+      s=pg.items.length-1;draw();
+    }}));
+    el('button',o,{textContent:'Call Discord',onclick:()=>{pg.items.push({type:'discord_call',label:'Call Discord',w:2,h:2});s=pg.items.length-1;draw()}});
     return;
   }
   const n=kind=='Botão'?CATS[cat]:'Monitor';if(!n)return;
