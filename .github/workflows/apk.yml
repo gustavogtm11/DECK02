@@ -1,4 +1,4 @@
-name: Gerar APK
+name: Gerar APK Deck PC 2.2.0
 on: [push, workflow_dispatch]
 jobs:
   apk:
@@ -11,4 +11,6 @@ jobs:
         with: { gradle-version: '8.7' }
       - run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: deck-pc-apk, path: android/app/build/outputs/apk/debug/*.apk }
+        with: { name: DeckPC-Android-v2.2.0, path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30 }
