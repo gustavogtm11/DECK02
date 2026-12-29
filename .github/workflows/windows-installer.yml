@@ -1,4 +1,4 @@
-name: Build Deck PC v21.3.1 Electron Installer
+name: Build Deck PC v21.4.0 Electron Installer
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: deck-pc-windows-installer
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -65,8 +65,8 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: DeckPC-Setup-v21.3.1
-          path: Output/DeckPC-Setup-v21.3.1.exe
+          name: DeckPC-Setup-v21.4.0
+          path: Output/DeckPC-Setup-v21.4.0.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -75,9 +75,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: v21.3.1
-          name: Deck PC v21.3.1
+          tag_name: v21.4.0
+          name: Deck PC v21.4.0
           target_commitish: main
           generate_release_notes: true
           overwrite_files: true
-          files: Output/DeckPC-Setup-v21.3.1.exe
+          files: Output/DeckPC-Setup-v21.4.0.exe
