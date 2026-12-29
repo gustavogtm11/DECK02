@@ -14,13 +14,25 @@ public class MainActivity extends Activity {
     private AlertDialog menu;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean connected = false;
+    private boolean everConnected = false;
     private boolean retrying = false;
+
+    // A reconexão verifica o servidor sem substituir a página que o usuário está vendo.
     private final Runnable retry = new Runnable() {
         @Override public void run() {
-            if (!connected && !url().isEmpty() && !isFinishing()) {
-                web.loadUrl(url());
-                handler.postDelayed(this, 3500);
+            if (isFinishing() || url().isEmpty() || web == null) {
+                retrying = false;
+                return;
             }
+
+            if (!everConnected) {
+                // Antes da primeira conexão, ainda é seguro tentar abrir o endereço inicial.
+                web.loadUrl(url());
+            } else {
+                // Depois da primeira conexão, nunca voltar automaticamente para a Home.
+                checkConnection();
+            }
+            handler.postDelayed(this, 3500);
         }
     };
 
@@ -30,25 +42,21 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xff20231a);
         web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String address) {
                 if (address != null && address.startsWith("http://") && address.contains(":8765/")) {
-                    v.evaluateJavascript("fetch('/data'+location.search).then(r=>r.ok?'ok':'bad').catch(()=> 'bad')", result -> {
-                        if ("\"ok\"".equals(result)) {
-                            connected = true;
-                            retrying = false;
-                            handler.removeCallbacks(retry);
-                        } else {
-                            connected = false;
-                            startRetry();
-                        }
-                    });
+                    checkConnection();
+                    if (!url().isEmpty()) startRetry();
                 }
             }
+
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) {
                     connected = false;
+                    // Se já conectou uma vez, preservamos a tela atual e apenas monitoramos
+                    // o retorno do servidor. Não recarregamos a URL inicial.
                     if (!url().isEmpty()) startRetry();
                     else menu();
                 }
@@ -60,10 +68,22 @@ public class MainActivity extends Activity {
 
     private String url() { return getPreferences(MODE_PRIVATE).getString("url", ""); }
 
-    private void open(String url) {
+    private void checkConnection() {
+        if (web == null || isFinishing()) return;
+        web.evaluateJavascript(
+            "fetch('/data'+location.search,{cache:'no-store'}).then(r=>r.ok?'ok':'bad').catch(()=> 'bad')",
+            result -> {
+                connected = "\"ok\"".equals(result);
+                if (connected) everConnected = true;
+            }
+        );
+    }
+
+    private void open(String address) {
         connected = false;
-        getPreferences(MODE_PRIVATE).edit().putString("url", url).apply();
-        web.loadUrl(url);
+        everConnected = false;
+        getPreferences(MODE_PRIVATE).edit().putString("url", address).apply();
+        web.loadUrl(address);
         startRetry();
     }
 
@@ -97,13 +117,23 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
         if (res == RESULT_OK && data != null) open(data.getStringExtra("url"));
         else menu();
     }
 
     @Override protected void onDestroy() {
         handler.removeCallbacks(retry);
+        if (web != null) {
+            web.stopLoading();
+            web.destroy();
+            web = null;
+        }
         super.onDestroy();
     }
-    @Override public void onBackPressed() { menu(); }
+
+    @Override public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else menu();
+    }
 }
