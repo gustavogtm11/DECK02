@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: deck-pc-windows-installer
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -35,6 +35,10 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path 'build_windows.bat')) { throw 'build_windows.bat não encontrado na raiz do projeto.' }
+          node --check electron/main.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe do processo Electron inválida.' }
+          python -m py_compile pc/server.py
+          if ($LASTEXITCODE -ne 0) { throw 'Sintaxe do backend Python inválida.' }
 
       - name: Setup Python
         uses: actions/setup-python@v5
