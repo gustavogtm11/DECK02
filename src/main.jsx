@@ -13,7 +13,7 @@ function App(){
     try{
       const ok=await window.deck.checkBackend();
       if(!ok) throw new Error('backend offline');
-      setOnline(true); setStatus('Servidor ativo • v21.2');
+      setOnline(true); setStatus('Servidor ativo • v21.4');
       setUrl('http://127.0.0.1:8765/config.html?electron=1');
     }catch(e){setOnline(false);setStatus('Aguardando o serviço local…');}
   }
@@ -49,7 +49,7 @@ function App(){
           <div className="offline"><div className="spinner"></div><b>Conectando ao serviço do Deck…</b><p>Se isso demorar, verifique o registro em %APPDATA%\DeckPC\deck.log.</p><button onClick={refresh}>Tentar novamente</button></div>}
       </section>
     </main>
-    <footer>Deck PC v21.2 • Electron + React • Backend Python local</footer>
+    <footer>Deck PC v21.4.0 • Desktop</footer>
   </div>
 }
 createRoot(document.getElementById('root')).render(<App/>);
