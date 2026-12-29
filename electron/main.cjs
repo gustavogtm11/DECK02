@@ -1,7 +1,7 @@
 const {app,BrowserWindow,Tray,Menu,nativeImage,ipcMain,shell,dialog}=require('electron');
-const path=require('path'),fs=require('fs'),http=require('http');
+const path=require('path'),fs=require('fs'),http=require('http'),https=require('https');
 const {spawn,spawnSync}=require('child_process');
-const PORT=8765, BUILD='deck-pc-21.3.1-electron';
+const PORT=8765, BUILD='deck-pc-21.4.0-electron';
 const dataDir=path.join(app.getPath('appData'),'DeckPC');
 try{fs.mkdirSync(dataDir,{recursive:true});app.setPath('userData',dataDir)}catch{}
 const isDev=!app.isPackaged;
@@ -121,6 +121,49 @@ async function startBackend(){
  throw new Error('Backend não iniciou na porta '+PORT+'. Consulte '+path.join(dataDir,'deck.log'));
  } catch(e) { starting=false; throw e; }
 }
+
+function compareVersions(a,b){
+ const x=String(a||'0').replace(/^v/,'').split('.').map(Number),y=String(b||'0').replace(/^v/,'').split('.').map(Number);
+ for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0;
+}
+function githubJson(url){
+ return new Promise((resolve,reject)=>{
+  const req=https.get(url,{headers:{'User-Agent':'DeckPC-Updater','Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},timeout:12000},res=>{
+   let body='';res.setEncoding('utf8');res.on('data',v=>body+=v);res.on('end',()=>{if(res.statusCode!==200)return reject(new Error('GitHub respondeu '+res.statusCode));try{resolve(JSON.parse(body))}catch(e){reject(e)}});
+  });req.on('timeout',()=>req.destroy(new Error('Tempo esgotado ao consultar atualizações.')));req.on('error',reject);
+ });
+}
+function downloadInstaller(url,destination){
+ return new Promise((resolve,reject)=>{
+  const file=fs.createWriteStream(destination);let settled=false;
+  const fail=e=>{if(settled)return;settled=true;try{file.close();fs.unlinkSync(destination)}catch{}reject(e)};
+  const get=(address,redirects=0)=>https.get(address,{headers:{'User-Agent':'DeckPC-Updater'},timeout:30000},res=>{
+   if([301,302,303,307,308].includes(res.statusCode)&&res.headers.location&&redirects<5){res.resume();get(new URL(res.headers.location,address).toString(),redirects+1);return}
+   if(res.statusCode!==200){res.resume();fail(new Error('Download respondeu '+res.statusCode));return}
+   res.pipe(file);file.on('finish',()=>file.close(()=>{if(settled)return;settled=true;resolve(destination)}));
+  }).on('timeout',function(){this.destroy(new Error('Tempo esgotado no download.'))}).on('error',fail);
+  get(url);
+ });
+}
+async function checkForDesktopUpdate(){
+ if(!app.isPackaged||quitting)return;
+ try{
+  const release=await githubJson('https://api.github.com/repos/gustavogtm11/DECK02/releases/latest');
+  const latest=String(release.tag_name||'').replace(/^v/,'');
+  if(!latest||compareVersions(latest,app.getVersion())<=0)return;
+  const asset=(release.assets||[]).find(x=>/^DeckPC-Setup-v.*\.exe$/i.test(x.name));
+  if(!asset)return;
+  const choice=await dialog.showMessageBox(win||undefined,{type:'info',title:'Atualização do Deck PC disponível',message:'Uma nova versão está pronta.',detail:'Versão instalada: '+app.getVersion()+'\nNova versão: '+latest+'\n\nO instalador será baixado e aberto para atualizar o programa. Suas configurações ficam preservadas.',buttons:['Atualizar agora','Depois'],defaultId:0,cancelId:1,noLink:true});
+  if(choice.response!==0)return;
+  const destination=path.join(dataDir,asset.name);
+  try{fs.mkdirSync(dataDir,{recursive:true});await downloadInstaller(asset.browser_download_url,destination)}
+  catch(e){log('Update download failed: '+e.message);await dialog.showMessageBox(win||undefined,{type:'error',title:'Falha ao baixar atualização',message:e.message});return}
+  const openError=await shell.openPath(destination);
+  if(openError){await dialog.showMessageBox(win||undefined,{type:'error',title:'Não foi possível abrir o instalador',message:openError});return}
+  quitting=true;app.quit();
+ }catch(e){log('Update check skipped: '+(e.stack||e))}
+}
+
 function createWindow(){
  if(win&&!win.isDestroyed()){win.show();win.focus();return}
  win=new BrowserWindow({width:1420,height:960,minWidth:980,minHeight:700,show:!process.argv.includes('--background'),backgroundColor:'#10130f',title:'Deck PC',icon:iconPath(),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
@@ -153,7 +196,7 @@ app.whenReady().then(async()=>{
   }
   if(!started)throw lastError||new Error('Backend não iniciou após 4 tentativas.');
   try{const saved=JSON.parse(fs.readFileSync(autoStartFile(),'utf8'));app.setLoginItemSettings({openAtLogin:!!saved.enabled,args:loginArgs()})}catch{setAutoStart(true)}
-  createTray();if(!process.argv.includes('--background'))createWindow();
+  createTray();if(!process.argv.includes('--background'))createWindow();setTimeout(()=>checkForDesktopUpdate(),5000);
  }catch(e){log(e.stack||String(e));dialog.showErrorBox('Deck PC não iniciou',String(e)+'\n\nLogs: '+dataDir);app.quit()}
 });
 app.on('activate',()=>createWindow());
