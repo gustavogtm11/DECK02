@@ -59,3 +59,22 @@
 .discord-call .dc-people:empty{display:none}
 .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;background:#111d;color:#fff;border:2px solid var(--accent,#f2a900);border-radius:12px;padding:14px 22px;max-width:86vw;text-align:center;font-size:16px;transition:opacity .4s;pointer-events:none}
 .toast.out{opacity:0}
+
+/* Deck 21.4: visual system refinement */
+:root{color-scheme:dark}
+.grid{gap:10px;padding:12px}
+.t{border:1px solid color-mix(in srgb,var(--text) 9%,transparent);border-radius:var(--radius);box-shadow:0 5px 18px #0002;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.t:active{transform:scale(.975)}
+.t:not(.m){background:linear-gradient(145deg,color-mix(in srgb,var(--tile) 94%,var(--text)),var(--tile))}
+.t .ico{width:64%;margin:4cqmin 0 1cqmin;opacity:.92}
+.t span{font-family:Inter,'Segoe UI',sans-serif;font-weight:600;letter-spacing:.01em}
+.m{border:1px solid color-mix(in srgb,var(--text) 9%,transparent);box-shadow:0 5px 18px #0002}
+.m b{font-family:Inter,'Segoe UI',sans-serif;font-weight:650;letter-spacing:-.045em}
+.m small{font-size:35%;font-weight:600;opacity:.75}
+.bar{height:7cqmin;border-radius:99px}
+.ch,.who{border:1px solid color-mix(in srgb,var(--text) 8%,transparent);box-shadow:0 4px 16px #0002}
+.panel button{border:1px solid color-mix(in srgb,var(--text) 10%,transparent);transition:background .15s ease,transform .15s ease}
+.panel button:active{transform:scale(.98)}
+.toast{border:1px solid var(--accent);box-shadow:0 12px 40px #0006;border-radius:14px;font-family:Inter,'Segoe UI',sans-serif}
+.sheet>div{background:var(--mon);border:1px solid color-mix(in srgb,var(--text) 12%,transparent);box-shadow:0 20px 70px #0008}
+@media(prefers-reduced-motion:reduce){.t,.panel button{transition:none}}
