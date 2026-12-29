@@ -1,6 +1,6 @@
 {
   "name": "deck-pc",
-  "version": "21.3.1",
+  "version": "21.4.0",
   "description": "Deck PC Desktop",
   "main": "electron/main.cjs",
   "author": "Deck PC",
