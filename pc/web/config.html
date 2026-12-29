@@ -1,4 +1,40 @@
 <!doctype html><meta charset="utf-8"><title>Configurar deck</title><link rel="stylesheet" href="/tiles.css">
+
+<style>
+:root{--pc-bg:#11151c;--pc-panel:#1b2330;--pc-card:#202b3a;--pc-line:#344254;--pc-accent:#62d5b2;--pc-text:#edf4f7;--pc-muted:#9eacbb}
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:30px;background:var(--pc-bg);color:var(--pc-text);font-family:Inter,"Segoe UI",Arial,sans-serif;transition:background .25s,color .25s}
+.pc-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px}.pc-head h1{font-size:30px;margin:8px 0 4px;letter-spacing:-.8px}.pc-head p,.section-heading p,.subheading p,.integration-card p{color:var(--pc-muted);font-size:13px;line-height:1.55;margin:4px 0 0}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--pc-accent);font-weight:800}.pc-head-status{font-size:12px;color:var(--pc-muted);padding:10px 14px;border:1px solid var(--pc-line);border-radius:30px;background:var(--pc-panel)}
+.main-tabs,.settings-subtabs{display:flex;gap:8px;flex-wrap:wrap;padding:7px;background:var(--pc-panel);border:1px solid var(--pc-line);border-radius:13px;margin-bottom:22px}.main-tab,.settings-tab{border:0;background:transparent;color:var(--pc-muted);padding:12px 19px;border-radius:9px;font-weight:700;cursor:pointer}.main-tab.active,.settings-tab.active{background:var(--pc-accent);color:#0d1718}.main-tab span{margin-left:7px}.main-section,.settings-panel{display:none}.main-section.active,.settings-panel.active{display:block}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:10px 2px 18px}.section-heading h2{font-size:22px;margin:6px 0}.section-tag{font-size:10px;letter-spacing:1.4px;border:1px solid var(--pc-line);padding:7px 11px;border-radius:30px;color:var(--pc-accent)}
+.connection-card,.integration-card{background:var(--pc-panel);border:1px solid var(--pc-line);border-radius:16px;padding:22px;margin:14px 0}.connection-card{display:flex;align-items:center;gap:28px}.qr-wrap{width:190px;height:190px;display:grid;place-items:center;background:#fff;border-radius:12px;padding:10px;flex:none}.qr-wrap img{width:100%;height:100%;object-fit:contain}.connection-info{min-width:0}.connection-info>b{font-size:17px}.connection-info>p{color:var(--pc-muted);font-size:13px;overflow-wrap:anywhere}.sub-details{margin-top:20px;padding-top:15px;border-top:1px solid var(--pc-line)}.sub-details summary{cursor:pointer;color:var(--pc-accent);margin-bottom:10px}
+.integration-title{display:flex;align-items:center;justify-content:space-between}.integration-title h3,.subheading h3{margin:0;font-size:16px}.integration-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--pc-card);color:var(--pc-accent);font-size:23px}
+input,select,button{font:inherit;padding:9px 11px;border:1px solid var(--pc-line);background:var(--pc-card);color:var(--pc-text);border-radius:8px}input[type=number]{width:70px}button{cursor:pointer;transition:filter .15s,transform .15s}button:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}.accent-button,.on,#save{background:var(--pc-accent);color:#0d1718;border-color:var(--pc-accent);font-weight:800}.row{display:flex;gap:9px;margin:12px 0;flex-wrap:wrap;align-items:center}.row input:not([type=checkbox]){min-width:180px}.inline-status{color:var(--pc-accent);font-size:12px;margin-top:12px}.settings-subtabs{margin:0 0 16px;padding:5px}.settings-tab{padding:9px 14px;font-size:12px}.settings-panel{background:var(--pc-panel);border:1px solid var(--pc-line);border-radius:14px;padding:20px}.subheading{margin:8px 0 15px}.subheading:not(:first-child){margin-top:28px;padding-top:20px;border-top:1px solid var(--pc-line)}
+.screen-manager{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0 24px}.screen-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:var(--pc-card);border:1px solid var(--pc-line);border-radius:10px}.screen-row small{display:block;color:var(--pc-muted);font-size:11px;margin-top:3px}.screen-toggle{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--pc-muted);white-space:nowrap}.screen-toggle input{accent-color:var(--pc-accent)}
+.theme-picker{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;background:var(--pc-card);border:1px solid var(--pc-line);border-radius:12px}.theme-picker label{font-weight:700}.theme-picker select{min-width:220px}.theme-picker span{font-size:12px;color:var(--pc-muted)}.theme-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0 24px}.theme-chip{height:55px;border-radius:10px;border:1px solid var(--pc-line);padding:8px;text-align:left;font-size:11px;font-weight:700;display:flex;align-items:end}.theme-chip.selected{outline:2px solid var(--pc-accent);outline-offset:2px}
+#tabs{display:flex;gap:7px;flex-wrap:wrap}#page{padding:12px;background:var(--pc-card);border-radius:10px}#grid{border:2px solid var(--pc-line);margin:15px auto;background:var(--pc-bg);max-width:100%;}#grid .t{cursor:grab}#grid .sel{outline:3px solid var(--pc-accent);outline-offset:-3px}.h{position:absolute;right:0;bottom:0;width:20px;height:20px;background:linear-gradient(135deg,transparent 50%,var(--pc-accent) 50%);cursor:nwse-resize;touch-action:none}
+.list{max-height:260px;overflow:auto}#opts>input{width:100%}.pick{width:48px;height:48px}.pick i{display:block;width:100%;height:100%;background:#fff;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#msg{font-size:12px;color:var(--pc-accent)}.toast{position:fixed;bottom:20px;right:20px;padding:12px 16px;background:var(--pc-card);border:1px solid var(--pc-line);border-radius:9px;z-index:10}.toast.out{opacity:0;transition:opacity .4s}
+body[data-pc-theme="sepia"]{--pc-bg:#292319;--pc-panel:#383024;--pc-card:#443a2c;--pc-line:#65553d;--pc-accent:#d9b879;--pc-text:#f3e6c9;--pc-muted:#c4b393}
+body[data-pc-theme="negative"]{filter:invert(1) hue-rotate(180deg)}
+body[data-pc-theme="paper"]{--pc-bg:#e9e5da;--pc-panel:#f7f3e8;--pc-card:#fffdf6;--pc-line:#c9c1ad;--pc-accent:#536b87;--pc-text:#222831;--pc-muted:#59616a}
+body[data-pc-theme="matrix"]{--pc-bg:#020904;--pc-panel:#07180d;--pc-card:#0b2112;--pc-line:#17452a;--pc-accent:#4dff83;--pc-text:#d5ffe0;--pc-muted:#82b992}
+body[data-pc-theme="cyberpunk"]{--pc-bg:#10071c;--pc-panel:#21102f;--pc-card:#2d1740;--pc-line:#5c2c71;--pc-accent:#ff4bd8;--pc-text:#fff0fc;--pc-muted:#c9a4d4}
+body[data-pc-theme="hades"]{--pc-bg:#1b1010;--pc-panel:#2b1718;--pc-card:#3a2020;--pc-line:#71403a;--pc-accent:#f2a34a;--pc-text:#fff0dc;--pc-muted:#c6a28b}
+body[data-pc-theme="zelda"]{--pc-bg:#111b16;--pc-panel:#1b2b20;--pc-card:#263b2a;--pc-line:#476344;--pc-accent:#d6bd65;--pc-text:#f4f1dc;--pc-muted:#b8c3a4}
+body[data-pc-theme="minecraft"]{--pc-bg:#171b18;--pc-panel:#252d25;--pc-card:#303c30;--pc-line:#56654a;--pc-accent:#78c65a;--pc-text:#f0f3e9;--pc-muted:#b6c0ad}
+body[data-pc-theme="xbox"]{--pc-bg:#0b120d;--pc-panel:#142018;--pc-card:#1c2b20;--pc-line:#31543a;--pc-accent:#5ed36b;--pc-text:#f0f7f1;--pc-muted:#a4b8a7}
+body[data-pc-theme="playstation"]{--pc-bg:#0c1422;--pc-panel:#15233a;--pc-card:#1e3150;--pc-line:#36577f;--pc-accent:#6aa9ff;--pc-text:#edf5ff;--pc-muted:#a8bad1}
+body[data-pc-theme="nintendo"]{--pc-bg:#1a1013;--pc-panel:#2b171c;--pc-card:#3b2028;--pc-line:#693341;--pc-accent:#ff5c70;--pc-text:#fff0f1;--pc-muted:#c9aab0}
+body[data-pc-theme="fallout"]{--pc-bg:#10150d;--pc-panel:#20291a;--pc-card:#2a3621;--pc-line:#56663a;--pc-accent:#e0c65a;--pc-text:#f4f0d5;--pc-muted:#bdb991}
+body[data-pc-theme="avengers"]{--pc-bg:#11151c;--pc-panel:#1d2734;--pc-card:#273545;--pc-line:#455c75;--pc-accent:#e3b64b;--pc-text:#f3f6fb;--pc-muted:#aab8c9}
+body[data-pc-theme="gotham"]{--pc-bg:#080d13;--pc-panel:#151e28;--pc-card:#1e2a37;--pc-line:#3d4b5c;--pc-accent:#e3c15b;--pc-text:#eef2f7;--pc-muted:#a3afbc}
+body[data-pc-theme="superman"]{--pc-bg:#101a2a;--pc-panel:#192a43;--pc-card:#213b5d;--pc-line:#3b5f8c;--pc-accent:#e64d4d;--pc-text:#f1f5ff;--pc-muted:#b1c1d8}
+body[data-pc-theme="spider"]{--pc-bg:#160b0d;--pc-panel:#291317;--pc-card:#3a1a20;--pc-line:#71313a;--pc-accent:#e94d55;--pc-text:#fff0f0;--pc-muted:#c8a3a7}
+body[data-pc-theme="starwars"]{--pc-bg:#0a0d14;--pc-panel:#171e2b;--pc-card:#202b3c;--pc-line:#3a4c65;--pc-accent:#e4d28b;--pc-text:#f6f5ed;--pc-muted:#adb7c5}
+body[data-pc-theme="synthwave"]{--pc-bg:#100c24;--pc-panel:#1d1740;--pc-card:#2b2057;--pc-line:#59408d;--pc-accent:#ff7be5;--pc-text:#fff2ff;--pc-muted:#c1a8d8}
+body[data-pc-theme="ocean"]{--pc-bg:#071821;--pc-panel:#0e2835;--pc-card:#153847;--pc-line:#286174;--pc-accent:#5ad8e8;--pc-text:#e9fbff;--pc-muted:#a2c7d0}
+body[data-pc-theme="ember"]{--pc-bg:#1b100b;--pc-panel:#2c1a11;--pc-card:#3d2417;--pc-line:#74452b;--pc-accent:#ff9b4a;--pc-text:#fff1e5;--pc-muted:#d0aa8e}
+@media(max-width:760px){body{padding:16px}.pc-head{align-items:flex-start;flex-direction:column}.connection-card{flex-direction:column;align-items:flex-start}.qr-wrap{width:160px;height:160px}.main-tab{flex:1;padding:10px 8px}.main-tab span{font-size:11px}.settings-panel{padding:13px}}
+</style>
 <style>
 body{max-width:960px;margin:auto;padding:20px;background:#20231a;color:#f1ead2;font-family:Bahnschrift,sans-serif}
 input,select,button{font:inherit;padding:6px;border:1px solid #6b7350;background:#343923;color:inherit}
@@ -7,24 +43,122 @@ input[type=number]{width:64px}.on,#save{background:#f2a900;color:#17180f}
 .list{max-height:260px;overflow:auto}#opts>input{width:100%}.pick{width:48px;height:48px}.pick i{display:block;width:100%;height:100%;background:#fff;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}#grid{border:2px solid #6b7350;margin:auto}#grid .t{cursor:grab}#grid .sel{outline:3px solid #fff;outline-offset:-3px}
 .h{position:absolute;right:0;bottom:0;width:20px;height:20px;background:linear-gradient(135deg,transparent 50%,#fff 50%);cursor:nwse-resize;touch-action:none}
 </style>
-<h1>Configurar deck</h1>
-<details><summary>Conexão e inicialização</summary><img id="qr" alt="QR code de conexão"><p id="url"></p>
-<label id="legacy-auto"><input type="checkbox" id="auto"> Iniciar junto com o Windows</label></details>
-<p id="device"></p><p id="status"></p>
-<div class="row"><label>Tema <select id="theme"></select></label> <label><input type="checkbox" id="notext"> Só ícones nos botões</label></div>
-<details><summary>Conectar o Discord (volume de cada pessoa)</summary><div class="row"><input id="did" placeholder="Client ID"><input id="dsec" type="password" placeholder="Client Secret"><button id="dgo">Conectar</button><span id="dmsg"></span></div>
-<p>Para desconectar e silenciar pessoas: no portal do Discord, abra <b>Bot</b>, gere o token, cole abaixo e convide o bot para o servidor.</p>
-<div class="row"><input id="dbot" type="password" placeholder="Token do bot"><button id="dbgo">Salvar token</button><button id="dinv" type="button" disabled style="color:#f2a900">Convidar o bot</button></div></details>
-<details><summary>Cidade do clima</summary><div class="row"><input id="city" placeholder="Nome da cidade"><button id="find">Buscar</button></div><div class="row" id="cities"></div></details>
-<div class="row" id="tabs"></div><div class="row" id="page"></div>
-<div id="grid" class="grid"></div>
+<header class="pc-head"><div><span class="eyebrow">DECK PC / CENTRAL DE CONTROLE</span><h1>Configurar Deck</h1><p>Conexão, integrações e personalização do seu painel.</p></div><div class="pc-head-status" id="status">Iniciando…</div></header>
+<nav class="main-tabs" aria-label="Seções do Deck">
+<button class="main-tab active" data-section="connection">⌁ <span>Conexão</span></button>
+<button class="main-tab" data-section="discord">◉ <span>Discord e Bot</span></button>
+<button class="main-tab" data-section="settings">⚙ <span>Configurações</span></button>
+</nav>
+<section class="main-section active" id="section-connection">
+<div class="section-heading"><div><span class="eyebrow">REDE LOCAL</span><h2>Conecte seu dispositivo</h2><p>Leia o QR Code com o aplicativo Android ou use o endereço abaixo na mesma rede.</p></div><span class="section-tag">CONEXÃO</span></div>
+<div class="connection-card"><div class="qr-wrap"><img id="qr" alt="QR code de conexão"></div><div class="connection-info"><b id="device">Aguardando dispositivo…</b><p id="url"></p><details class="sub-details"><summary>Inicialização do Deck</summary><label id="legacy-auto"><input type="checkbox" id="auto"> Iniciar junto com o Windows</label></details><p id="connection-hint">O celular e o computador precisam estar conectados à mesma rede Wi-Fi.</p></div></div>
+</section>
+<section class="main-section" id="section-discord">
+<div class="section-heading"><div><span class="eyebrow">INTEGRAÇÕES</span><h2>Discord e Bot</h2><p>Conecte sua conta, acompanhe chamadas e controle o áudio individualmente.</p></div><span class="section-tag">DISCORD</span></div>
+<div class="integration-card"><div class="integration-title"><div><h3>Discord Rich Presence</h3><p>Autorize o Deck a acompanhar sua atividade e chamadas.</p></div><span class="integration-icon">◉</span></div><div class="row"><input id="did" placeholder="Client ID"><input id="dsec" type="password" placeholder="Client Secret"><button id="dgo" class="accent-button">Conectar</button></div><div id="dmsg" class="inline-status">Aguardando conexão com o Discord.</div></div>
+<div class="integration-card"><div class="integration-title"><div><h3>Bot do Discord</h3><p>Necessário para controles avançados de participantes e áudio.</p></div><span class="integration-icon">⌘</span></div><p>Crie o bot no portal de desenvolvedores do Discord, gere o token e cole abaixo. Depois, convide-o para o servidor.</p><div class="row"><input id="dbot" type="password" placeholder="Token do bot"><button id="dbgo" class="accent-button">Salvar token</button><button id="dinv" type="button" disabled>Convidar o bot</button></div></div>
+</section>
+<section class="main-section" id="section-settings">
+<div class="section-heading"><div><span class="eyebrow">PERSONALIZAÇÃO</span><h2>Configurações do Deck</h2><p>Organize suas telas, escolha uma aparência e ajuste cada painel.</p></div><span class="section-tag">AJUSTES</span></div>
+<div class="settings-subtabs"><button class="settings-tab active" data-settings="screens">Telas e abas</button><button class="settings-tab" data-settings="appearance">Temas e aparência</button><button class="settings-tab" data-settings="general">Geral</button></div>
+<div class="settings-panel active" id="settings-screens">
+<div class="subheading"><h3>Suas telas</h3><p>Desative temporariamente uma tela sem perder os botões e a organização.</p></div>
+<div id="screen-manager" class="screen-manager"></div>
+<div class="subheading"><h3>Editar tela</h3><p>Selecione uma tela ativa para editar seus blocos.</p></div>
+<div class="row" id="tabs"></div><div class="row" id="page"></div><div id="grid" class="grid"></div>
 <div class="row" id="item"></div><div id="picker"></div>
-<h3>Adicionar</h3><div class="row" id="cats"></div><div class="row" id="opts"></div>
-<div class="row"><button id="save">Salvar</button><button id="optimize">Otimizar PC</button><span id="optmsg">Remove só temporários antigos, sem tocar em caches de jogos.</span><button id="short">Criar atalho na área de trabalho</button><button id="restore">Restaurar telas prontas</button><button id="quit">Encerrar programa</button><span id="msg"></span></div>
+<h3>Adicionar à tela</h3><div class="row" id="cats"></div><div class="row" id="opts"></div>
+</div>
+<div class="settings-panel" id="settings-appearance">
+<div class="subheading"><h3>Aparência do Deck PC</h3><p>Temas visuais exclusivos da interface do computador. Não alteram o aplicativo Android.</p></div>
+<div class="theme-picker"><label for="pc-theme">Tema visual</label><select id="pc-theme"></select><span id="pc-theme-description">Escolha uma identidade visual para o computador.</span></div>
+<div class="theme-swatches" id="pc-theme-swatches"></div>
+<div class="subheading"><h3>Aparência das telas do dispositivo</h3><p>Este seletor mantém os temas já usados nos botões e widgets do painel conectado.</p></div>
+<div class="row"><label>Tema do painel <select id="theme"></select></label><label><input type="checkbox" id="notext"> Só ícones nos botões</label></div>
+</div>
+<div class="settings-panel" id="settings-general">
+<div class="subheading"><h3>Clima</h3><p>Defina a cidade exibida no widget de clima.</p></div>
+<div class="row"><input id="city" placeholder="Nome da cidade"><button id="find">Buscar</button></div><div class="row" id="cities"></div>
+<div class="subheading"><h3>Manutenção</h3><p>Ferramentas do aplicativo e preferências gerais.</p></div>
+<div class="row"><button id="save" class="accent-button">Salvar alterações</button><button id="optimize">Otimizar PC</button><span id="optmsg">Remove só temporários antigos, sem tocar em caches de jogos.</span><button id="short">Criar atalho na área de trabalho</button><button id="restore">Restaurar telas prontas</button><button id="quit">Encerrar programa</button></div><div id="msg"></div>
+</div>
+</section>
 <script src="/tiles.js"></script><script src="/call.js"></script><script src="/panels.js"></script>
 <script>
 let live={},picking=null,iset='mdi',iq='',c,programs=[],inputs=[],sensors=[],kind='Botão',games=[],scenes=[],metrics={},p=0,s=null,cat=null,drag=null,from=null,tab=null,size='640x360',saveTimer=null,saveBusy=false,saveAgain=false,discordActionError='';
 const $=x=>document.querySelector(x);
+
+const PC_THEMES={
+  "Deck Original":["Militar","Aparência verde-oliva clássica."],
+  "Sepia":["sepia","Visual quente de papel envelhecido."],
+  "Negativo":["negative","Cores invertidas em alto contraste."],
+  "Papel claro":["paper","Interface clara e discreta."],
+  "Matrix":["matrix","Verde terminal inspirado em ficção científica."],
+  "Cyberpunk":["cyberpunk","Neon magenta e atmosfera futurista."],
+  "Hades":["hades","Tons de brasa, bronze e submundo mitológico."],
+  "Reino de Hyrule":["zelda","Verde e dourado de aventura fantástica."],
+  "Minecraft":["minecraft","Verde pixelado e tons de blocos."],
+  "Xbox":["xbox","Verde de console e interface gamer."],
+  "PlayStation":["playstation","Azul profundo e visual tecnológico."],
+  "Nintendo":["nintendo","Vermelho vibrante e contraste alto."],
+  "Wasteland":["fallout","Oliva e amarelo de mundo pós-apocalíptico."],
+  "Avengers":["avengers","Aço, azul e dourado de equipe heroica."],
+  "Gotham":["gotham","Noir urbano com detalhes dourados."],
+  "Metropolis":["superman","Azul heroico com acentos vermelhos."],
+  "Spider-Verse":["spider","Vermelho e preto de quadrinhos urbanos."],
+  "Star Wars":["starwars","Espaço profundo com detalhes dourados."],
+  "Synthwave":["synthwave","Roxo e rosa de fliperama retrô."],
+  "Oceano":["ocean","Azul abissal e ciano luminoso."],
+  "Ember":["ember","Laranja de fogo e carvão."]
+};
+function setupDesktopNavigation(){
+ const mainButtons=[...document.querySelectorAll('.main-tab')];
+ mainButtons.forEach(b=>b.addEventListener('click',()=>{
+  mainButtons.forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.main-section').forEach(x=>x.classList.toggle('active',x.id==='section-'+b.dataset.section));
+ }));
+ const subButtons=[...document.querySelectorAll('.settings-tab')];
+ subButtons.forEach(b=>b.addEventListener('click',()=>{
+  subButtons.forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.settings-panel').forEach(x=>x.classList.toggle('active',x.id==='settings-'+b.dataset.settings));
+ }));
+ const select=$('#pc-theme'),saved=localStorage.getItem('deck-pc-visual-theme')||'Deck Original';
+ Object.keys(PC_THEMES).forEach(name=>el('option',select,{value:name,textContent:name}));
+ function apply(name){
+  const [key,desc]=PC_THEMES[name]||PC_THEMES['Deck Original'];
+  document.body.dataset.pcTheme=key==='Militar'?'original':key;
+  if(key==='Militar')delete document.body.dataset.pcTheme;
+  $('#pc-theme-description').textContent=desc;
+  $('#pc-theme-swatches').innerHTML='';
+  Object.keys(PC_THEMES).forEach(n=>{
+   const k=PC_THEMES[n][0],b=el('button',$('#pc-theme-swatches'),{className:'theme-chip'+(n===name?' selected':''),textContent:n,onclick:()=>{select.value=n;apply(n);localStorage.setItem('deck-pc-visual-theme',n)}});
+   b.style.background=k==='negative'?'linear-gradient(135deg,#fff 50%,#111 50%)':k==='sepia'?'#8b704d':k==='paper'?'#eee7d6':getComputedStyle(document.body).getPropertyValue('--pc-accent');
+   b.style.color=k==='paper'?'#20252b':'#fff';
+  });
+ }
+ select.value=PC_THEMES[saved]?saved:'Deck Original';apply(select.value);
+ select.addEventListener('change',()=>{apply(select.value);localStorage.setItem('deck-pc-visual-theme',select.value)});
+}
+function renderScreenManager(){
+ const box=$('#screen-manager');if(!box||!c)return;box.innerHTML='';
+ c.pages.forEach((pg,i)=>{
+  const row=el('div',box,{className:'screen-row'});
+  const title=el('div',row,{});el('b',title,{textContent:(pg.home?'★ ':'')+pg.name});
+  el('small',title,{textContent:(pg.items||[]).length+' itens'+(pg.type?' • widget':'')});
+  const label=el('label',row,{className:'screen-toggle'});
+  const check=el('input',label,{type:'checkbox',checked:!pg.disabledPC});
+  el('span',label,{textContent:pg.disabledPC?'Desativada':'Ativa'});
+  check.addEventListener('change',()=>{
+   pg.disabledPC=!check.checked;
+   if(pg.disabledPC&&p===i)p=c.pages.findIndex(x=>!x.disabledPC);
+   if(p<0)p=0;
+   scheduleSave();draw();
+  });
+  if(pg.disabledPC)row.style.opacity='.55';
+ });
+}
+
+setupDesktopNavigation();
 const NAMES={clock:'Relógio',weather:'Clima',fps:'FPS',cpu_temp:'Temp. CPU',gpu_temp:'Temp. GPU',cpu_uso:'CPU',gpu_uso:'GPU',ram:'RAM',disco:'Disco',rede_down:'Download',rede_up:'Upload'};
 const P={
 Windows:['tecla','Área de trabalho=windows+d;Explorador=windows+e;Gerenciador de tarefas=ctrl+shift+esc;Capturar tela=windows+shift+s;Histórico de cópia=windows+v;Alternar janelas=alt+tab;Visão de tarefas=windows+tab;Fechar janela=alt+f4;Copiar=ctrl+c;Colar=ctrl+v;Desfazer=ctrl+z','abrir','Configurações=ms-settings:;Calculadora=calc.exe;Bloco de notas=notepad.exe','bloquear','Bloquear PC='],
@@ -70,18 +204,22 @@ function input(parent,label,obj,key,type,max){
   i.onchange=()=>{obj[key]=type=='number'?Math.min(max,Math.max(1,+i.value||1)):i.value;draw()}}
 function swap(list,a,b){[list[a],list[b]]=[list[b],list[a]]}
 function draw(){
+  const activePages=c.pages.map((x,i)=>({...x,__index:i})).filter(x=>!x.disabledPC);
+  if(!activePages.some(x=>x.__index===p))p=activePages[0]?.__index??0;
   p=Math.min(p,c.pages.length-1);const pg=c.pages[p];
   ['#tabs','#page','#grid','#item','#cats','#opts'].forEach(x=>$(x).innerHTML='');
-  c.pages.forEach((x,i)=>el('button',$('#tabs'),{textContent:(x.home?'★ ':'')+x.name,className:i==p?'on':'',onclick:()=>{p=i;s=null;draw()},draggable:true,
+  c.pages.forEach((x,i)=>{if(x.disabledPC)return;el('button',$('#tabs'),{textContent:(x.home?'★ ':'')+x.name,className:i==p?'on':'',onclick:()=>{p=i;s=null;draw()},draggable:true,
     ondragstart:()=>tab=i,ondragend:()=>tab=null,ondragover:e=>e.preventDefault(),
-    ondrop:e=>{e.preventDefault();if(tab===null)return;const open=c.pages[p];c.pages.splice(i,0,...c.pages.splice(tab,1));p=c.pages.indexOf(open);tab=null;s=null;draw()}}));
+    ondrop:e=>{e.preventDefault();if(tab===null)return;const open=c.pages[p];c.pages.splice(i,0,...c.pages.splice(tab,1));p=c.pages.indexOf(open);tab=null;s=null;draw()}})});
   el('button',$('#tabs'),{textContent:'+ Nova tela',onclick:()=>{c.pages.push({name:'Nova tela',cols:3,rows:3,items:[]});p=c.pages.length-1;s=null;draw()}});
+  renderScreenManager();
   if(!pg)return;
   const bar=$('#page');
   input(bar,'Nome',pg,'name','text');input(bar,'Colunas',pg,'cols','number',12);input(bar,'Linhas',pg,'rows','number',12);
   el('button',bar,{textContent:pg.home?'Tela inicial ★':'Definir como inicial',onclick:()=>{c.pages.forEach(x=>x.home=x===pg);draw()}});
   el('button',bar,{textContent:'Mover para a esquerda',onclick:()=>{if(p){swap(c.pages,p,p-1);p--;draw()}}});
-  el('button',bar,{textContent:'Excluir tela',onclick:()=>{if(confirm('Excluir '+pg.name+'?')){c.pages.splice(p,1);s=null;draw()}}});
+  el('button',bar,{textContent:'Desativar tela',onclick:()=>{pg.disabledPC=true;s=null;draw();scheduleSave()}});
+  el('button',bar,{textContent:'Excluir tela',onclick:()=>{if(confirm('Excluir definitivamente '+pg.name+'?')){c.pages.splice(p,1);p=Math.max(0,p-1);s=null;draw();scheduleSave()}}});
   const sel=el('select',bar,{onchange:()=>{size=sel.value;draw()}});
   [['640x360','Celular deitado'],['360x700','Celular em pé'],['800x500','Tablet']].forEach(([v,t])=>el('option',sel,{value:v,textContent:t}));sel.value=size;
   const g=$('#grid'),[w,h]=size.split('x');g.style.width=w+'px';g.style.height=h+'px';layout(g,pg);applyTheme(g,c.theme,c.notext);$('#notext').checked=!!c.notext;$('#theme').value=c.theme||'Militar';
@@ -197,7 +335,7 @@ $('#find').onclick=async()=>{const box=$('#cities'),btn=$('#find'),query=$('#cit
 $('#short').onclick=async()=>{const b=$('#short');b.disabled=true;try{const r=await post('/shortcut',{}),data=await r.json().catch(()=>({}));if(!r.ok||data.error)throw new Error(data.error||'falha ao criar o atalho');alert('Atalho Deck PC criado.')}catch(e){alert('Não foi possível criar o atalho: '+e.message)}finally{b.disabled=false}};
 $('#quit').onclick=async()=>{if(confirm('Encerrar o Deck PC? O celular vai desconectar.')){await post('/quit',{});document.body.textContent='Programa encerrado. Abra pelo atalho Deck PC.'}};
 $('#auto').onchange=async e=>{const on=e.target.checked;try{const response=await post('/autostart',{on}),data=await response.json().catch(()=>({}));if(!response.ok||data.autostart!==on)throw new Error(data.error||'o aplicativo não confirmou a alteração')}catch(err){e.target.checked=!on;alert('Falha ao alterar a inicialização automática: '+err.message)}};
-async function status(){try{const response=await fetch('/info');if(!response.ok)throw new Error('Backend respondeu '+response.status);const i=await response.json();metrics=i.metrics||{};live=i;document.title='Deck PC v'+i.version;document.querySelector('h1').textContent='Configurar deck (versão '+i.version+')';
+async function status(){try{const response=await fetch('/info');if(!response.ok)throw new Error('Backend respondeu '+response.status);const i=await response.json();metrics=i.metrics||{};live=i;document.title='Deck PC v'+i.version;$('.pc-head-status').textContent=i.device?.ok?'● Dispositivo conectado':'● Aguardando dispositivo';
   const d=i.device;$('#device').textContent=!d?'Nenhum celular ou tablet chegou ao PC desde que o programa abriu. Confira se está na mesma rede Wi-Fi e use o QR code.'+(i.others.length?' Outros endereços deste PC: '+i.others.join(', '):''):
     !d.ok?'O aparelho '+d.ip+' chegou ao PC com um PIN antigo. Leia o QR code de novo.':d.ago<5?'Aparelho conectado: '+d.ip:'Último aparelho: '+d.ip+', há '+d.ago+' s';const discord=i.discord||{};if(!$('#did').value&&discord.client_id)$('#did').value=discord.client_id;$('#dinv').disabled=!discord.invite;$('#dinv').dataset.url=discord.invite||'';$('#dmsg').textContent=discordActionError||discord.error||(discord.connected?'Conectado.':'Aguardando conexão com o Discord.');if(c.pages[p]?.type)panel($('#grid'),c.pages[p].type,i[c.pages[p].type]);sensors=i.sensors;
   if($('#qr').src!=i.qr)$('#qr').src=i.qr;$('#url').textContent=i.url;$('#auto').checked=i.autostart;
