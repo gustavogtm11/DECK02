@@ -104,7 +104,7 @@ function draw(){
   el('button',bar,{textContent:'Excluir tela',onclick:()=>{if(confirm('Excluir '+pg.name+'?')){c.pages.splice(p,1);s=null;draw()}}});
   const sel=el('select',bar,{onchange:()=>{size=sel.value;draw()}});
   [['640x360','Celular deitado'],['360x700','Celular em pé'],['800x500','Tablet']].forEach(([v,t])=>el('option',sel,{value:v,textContent:t}));sel.value=size;
-  const g=$('#grid'),[w,h]=size.split('x');g.style.width=w+'px';g.style.height=h+'px';layout(g,pg);applyTheme(g,c.theme,c.notext);$('#notext').checked=!!c.notext;$('#theme').value=c.theme||'Militar';
+  const g=$('#grid'),[w,h]=size.split('x');g.style.width=w+'px';g.style.height=h+'px';layout(g,pg);if(!c.theme)c.theme='Graphite';applyTheme(document.body,c.theme,c.notext);applyTheme(g,c.theme,c.notext);$('#notext').checked=!!c.notext;$('#theme').value=c.theme||'Militar';
   pg.items.forEach((it,i)=>{
     const e=g.appendChild(tile(it,pg));value(e,it,metrics,live.weather,live.discord);e.draggable=true;if(i==s)e.classList.add('sel');
     e.onclick=()=>{s=i;draw()};
