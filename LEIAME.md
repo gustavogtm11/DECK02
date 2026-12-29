@@ -1,4 +1,10 @@
-# Deck PC v21.3.1 - Electron + React + Python
+# Deck PC v21.4.0 - Electron + React + Python
+
+## Identidade visual 21.4.0
+- Nova coleção de temas Graphite, Obsidian, Violet, Forest, Titanium e Porcelain.
+- Interface de configuração renovada, com superfícies mais discretas, hierarquia tipográfica e estados de foco acessíveis.
+- Atualização do aplicativo desktop consultando as versões publicadas no GitHub, com confirmação antes de executar o instalador.
+
 
 O aplicativo desktop é Electron com renderer React. Para preservar a interface e os recursos existentes, o painel de configuração original é exibido dentro do shell React. O backend Python continua responsável por sensores, OBS, Discord, comandos, USB e API de rede. O mixer de áudio do Windows está temporariamente desativado nesta versão para impedir a falha nativa identificada no componente COM.
 
@@ -9,7 +15,7 @@ Requisitos: Windows 10/11 x64, Python 3.11 x64, Node.js 22.12+ x64 ou 24.x x64 e
 1. Extraia o projeto.
 2. Abra a pasta `deck-pc-v21-electron-src` no VS Code.
 3. No terminal integrado, execute `npm.cmd run dist`.
-4. Aguarde a conclusão. O instalador será criado em `Output\DeckPC-Setup-v21.3.1.exe`.
+4. Aguarde a conclusão. O instalador será criado em `Output\DeckPC-Setup-v21.4.0.exe`.
 
 O comando executa a preparação do backend Python, regenera o ícone Windows em múltiplas resoluções (incluindo 256x256), instala dependências Node de forma reproduzível, compila React e gera o instalador NSIS.
 
@@ -37,7 +43,7 @@ O convite do bot fica disponível assim que o Client ID válido é salvo. O toke
 O mixer COM baseado em pycaw/comtypes foi temporariamente desativado porque podia provocar uma falha nativa do Windows (0xC0000005) e encerrar o backend inteiro. A busca de cidades agora valida entradas, possui timeout e mensagens de erro próprias. O Electron aplica espera progressiva entre reinicializações do backend.
 
 
-### Novidades 21.3.1
+### Novidades 21.4.0
 - Menos lag nos jogos: o deck roda com prioridade abaixo do normal, a coleta de métricas ficou mais leve e o NVIDIA e o OBS são consultados com menos frequência.
 - Otimização agora mostra um aviso no meio da tela que some sozinho.
 
