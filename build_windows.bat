@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 cd /d "%~dp0"
 echo ==============================================
-echo       DECK PC v21.3 - ELECTRON + REACT
+echo       DECK PC v21.4 - ELECTRON + REACT
 echo ==============================================
 where py >nul 2>nul || (echo ERRO: instale Python 3.11 x64.& exit /b 1)
 where node >nul 2>nul || (echo ERRO: instale Node.js 22 LTS x64.& exit /b 1)
@@ -44,7 +44,7 @@ call npm.cmd ci
 if errorlevel 1 goto erro
 call npm.cmd run dist:electron
 if errorlevel 1 goto erro
-if not exist Output\DeckPC-Setup-v21.3.1.exe (echo ERRO: o NSIS nao gerou o instalador esperado.& goto erro)
+if not exist Output\DeckPC-Setup-v21.4.0.exe (echo ERRO: o NSIS nao gerou o instalador esperado.& goto erro)
 echo.
 echo SUCESSO: Output\DeckPC-Setup-v21.3.1.exe
 exit /b 0
