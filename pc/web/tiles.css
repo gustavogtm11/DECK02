@@ -82,3 +82,12 @@
 .android-details{display:flex;flex-direction:column;justify-content:center;gap:5%;min-height:0;flex:1;width:100%}
 .android-row{display:flex;justify-content:space-between;gap:6px;font-size:clamp(9px,9cqmin,15px);border-bottom:1px solid #8884;padding-bottom:2%}
 .android-row span{opacity:.75}.android-row b{font-size:inherit;color:var(--text);white-space:nowrap}
+
+.clock-elegant{border:clamp(3px,1cqmin,7px) double var(--accent);background:radial-gradient(circle,#fff1 0 2%,transparent 3%),radial-gradient(circle,var(--mon) 0 62%,var(--tile) 63% 100%);box-shadow:0 0 14px var(--accent),inset 0 0 18px #0007}
+.clock-square{border-radius:22%;border-width:3px;background:linear-gradient(135deg,#8882,transparent 45%),var(--mon)}
+.clock-square::before,.clock-square::after{font-weight:900}
+.clock-retro{border-radius:12%;border:2px solid var(--accent);background:linear-gradient(145deg,#000,var(--mon));box-shadow:inset 0 0 18px #000;}
+.clock-retro::before{content:'DECK PC';top:12%;font-size:6cqmin;letter-spacing:.2em;color:var(--accent)}
+.clock-retro::after{content:'DIGITAL';bottom:12%;font-size:6cqmin;color:var(--accent)}
+.clock-retro .clock-hour,.clock-retro .clock-minute,.clock-retro .clock-second{display:none}
+.clock-retro b{display:block!important;font-size:29cqmin!important;color:var(--accent);font-family:monospace;text-shadow:0 0 8px var(--accent)}
